@@ -204,7 +204,7 @@
 
 <section class="page" id="page-inventory">
   <div class="page-head"><div><div class="eyebrow">STOCK CONTROL</div><h2>Inventory overview</h2><p>Monitor stock levels and identify products that need replenishment.</p></div><button class="btn ghost" onclick="exportProducts()">⇩ Export CSV</button></div>
-  <div class="stats stats-three"><div class="card stat"><div class="stat-top">Total products <span class="stat-icon blue">▤</span></div><div class="stat-value" id="invProducts">0</div><div class="stat-foot">Active catalogue</div></div><div class="card stat"><div class="stat-top">Low stock items <span class="stat-icon amber">!</span></div><div class="stat-value" id="invLow">0</div><div class="stat-foot">Reorder recommended</div></div><div class="card stat"><div class="stat-top">Total units <span class="stat-icon green">▥</span></div><div class="stat-value" id="invUnits">0</div><div class="stat-foot">Current local stock</div></div></div>
+  <div class="stats stats-three"><div class="card stat"><div class="stat-top">Total products <span class="stat-icon blue">▤</span></div><div class="stat-value" id="invProducts">0</div><div class="stat-foot">Active catalogue</div></div><div class="card stat"><div class="stat-top">Low stock items <span class="stat-icon amber">!</span></div><div class="stat-value" id="invLow">0</div><div class="stat-foot">Reorder recommended</div></div><div class="card stat"><div class="stat-top">Total units <span class="stat-icon green">▥</span></div><div class="stat-value" id="invUnits">0</div><div class="stat-foot">Current cloud stock</div></div></div>
   <div class="card table-card"><div class="panel"><div class="panel-head"><div><h3>Stock levels</h3><p>Adjust quantities and review reorder status.</p></div></div></div><div class="table-wrap" id="inventoryTable"></div></div>
 </section>
 
@@ -243,7 +243,7 @@
 </section>
 
 <section class="page" id="page-settings">
-  <div class="page-head"><div><div class="eyebrow">WORKSPACE CONFIGURATION</div><h2>Settings</h2><p>Manage your store and device preferences.</p></div></div>
+  <div class="page-head"><div><div class="eyebrow">WORKSPACE CONFIGURATION</div><h2>Settings</h2><p>Manage your store preferences.</p></div></div>
   <div class="settings-grid">
     <div class="card settings-card"><h3>Store profile</h3><p>Business name and branch information shown in your workspace.</p><div class="field"><label>Store name</label><input id="settingStore" value="My Store"></div><div class="field"><label>Branch name</label><input id="settingBranch" value="Main Branch"></div><div class="field"><label>Currency</label><select id="settingCurrency"><option value="LKR">Sri Lankan Rupee (LKR)</option><option value="USD">US Dollar (USD)</option><option value="INR">Indian Rupee (INR)</option></select></div><button class="btn primary" id="saveStore">Save store profile</button></div>
     <div id="adminCloudSettings" hidden aria-hidden="true" style="display:none!important">
@@ -255,7 +255,7 @@
       <b id="cloudQueue"></b><button id="cloudSyncNow" type="button"></button><p id="cloudMessage"></p>
     </div>
     <div class="card settings-card"><h3>Device status</h3><div class="setting-row"><span>Connection</span><b id="deviceStatus">Online</b></div><b id="pendingSalesSetting" hidden>0</b></div>
-    <div class="card settings-card"><h3>Data management</h3><p>Export business records for backup and review.</p><div class="toolbar"><button class="btn ghost" onclick="exportProducts()">⇩ Products</button><button class="btn ghost" onclick="exportSales()">⇩ Sales</button><button class="btn ghost" onclick="exportPurchases()">⇩ Purchases</button><button class="btn ghost" onclick="exportExpenses()">⇩ Expenses</button><button class="btn ghost" onclick="exportBackup()">⇩ Full backup</button></div></div>
+    <div class="card settings-card"><h3>Data management</h3><p>Export business records for backup and review.</p><div class="toolbar"><button class="btn ghost" onclick="exportProducts()">⇩ Products</button><button class="btn ghost" onclick="exportSales()">⇩ Sales</button><button class="btn ghost" onclick="exportPurchases()">⇩ Purchases</button><button class="btn ghost" onclick="exportExpenses()">⇩ Expenses</button></div></div>
   </div>
 </section>
 </div>
@@ -269,7 +269,7 @@
   <div class="field"><label>Selling price *</label><input id="pPrice" type="number" min="0" step=".01"></div><div class="field"><label>Cost price</label><input id="pCost" type="number" min="0" step=".01"></div><div class="field span2"><label id="pStockLabel">Opening stock</label><input id="pStock" type="number" min="0" step=".001"></div>
 </div><div class="modal-actions"><button class="btn ghost" onclick="closeModal('productModal')">Cancel</button><button class="btn primary" id="saveProduct">Save product</button></div></div></div>
 
-<div class="modal-backdrop" id="customerModal"><div class="modal"><div class="modal-head"><div><h3>Add customer</h3><p>Save customer details on this device.</p></div><button class="close" onclick="closeModal('customerModal')">✕</button></div><div class="field"><label>Customer name *</label><input id="cName" placeholder="Customer name"></div><div class="field"><label>Phone number</label><input id="cPhone" placeholder="07X XXX XXXX"></div><div class="field"><label>Email</label><input id="cEmail" type="email" placeholder="customer@example.com"></div><div class="modal-actions"><button class="btn ghost" onclick="closeModal('customerModal')">Cancel</button><button class="btn primary" id="saveCustomer">Save customer</button></div></div></div>
+<div class="modal-backdrop" id="customerModal"><div class="modal"><div class="modal-head"><div><h3>Add customer</h3><p>Save customer details to your store.</p></div><button class="close" onclick="closeModal('customerModal')">✕</button></div><div class="field"><label>Customer name *</label><input id="cName" placeholder="Customer name"></div><div class="field"><label>Phone number</label><input id="cPhone" placeholder="07X XXX XXXX"></div><div class="field"><label>Email</label><input id="cEmail" type="email" placeholder="customer@example.com"></div><div class="modal-actions"><button class="btn ghost" onclick="closeModal('customerModal')">Cancel</button><button class="btn primary" id="saveCustomer">Save customer</button></div></div></div>
 
 <div class="modal-backdrop" id="checkoutModal"><div class="modal"><div class="modal-head"><div><h3>Complete sale</h3><p>Confirm payment to finish this transaction.</p></div><button class="close" onclick="closeModal('checkoutModal')">✕</button></div><div class="checkout-total"><small>TOTAL TO COLLECT</small><strong id="checkoutGrand">LKR 0</strong></div><div class="field"><label>Discount amount</label><input id="discountInput" type="number" min="0" step=".01" value="0"></div><div class="field"><label>Vehicle number (required)</label><select id="saleCustomer" required><option value="">Select a registered vehicle</option></select></div><div class="field"><label>Cash received (cash payments)</label><input id="cashReceived" type="number" min="0" step=".01" placeholder="Enter amount received"></div><div class="setting-row"><span>Change due</span><b id="changeDue">LKR 0</b></div><div class="callout"><span>◉</span><div>Only a registered vehicle can be billed. The vehicle leaves the available list after payment is confirmed.</div></div><div class="modal-actions"><button class="btn ghost" onclick="closeModal('checkoutModal')">Back</button><button class="btn primary" id="confirmSale">✓ Confirm payment</button></div></div></div>
 
@@ -306,7 +306,7 @@
 "use strict";
 const DEFAULT_SUPABASE_URL="https://zqhooopkjgpmfjlztkbc.supabase.co";
 const DEFAULT_SUPABASE_KEY="sb_publishable_YGkWipMVsugSAyo_qkZQaA_1lU9aWFe";
-const KEY={products:"dynamicpos_products_v1",sales:"dynamicpos_sales_v1",customers:"dynamicpos_customers_v1",purchases:"dynamicpos_purchases_v1",expenses:"dynamicpos_expenses_v1",settings:"dynamicpos_settings_v1",cloud:"dynamicpos_cloud_v1",session:"dynamicpos_session_v1"};
+const KEY={session:"dynamicpos_session_v1"};
 const demoProducts=[
 {id:"demo-rice",name:"Basmati Rice 1kg",sku:"RICE-001",barcode:"4791001000011",category:"Grocery",price:780,cost:620,stock:42,unit:"pack",active:true},
 {id:"demo-milk",name:"Fresh Milk 1L",sku:"DAIRY-001",barcode:"4791001000012",category:"Dairy",price:520,cost:430,stock:18,unit:"bottle",active:true},
@@ -322,15 +322,37 @@ const demoProducts=[
 {id:"demo-soap",name:"Bath Soap",sku:"HOME-003",barcode:"4791001000022",category:"Household",price:220,cost:145,stock:4,unit:"bar",active:true}
 ];
 const demoCustomers=[{id:"C-1001",name:"Nimal Perera",phone:"077 123 4567",email:"",visits:18,totalSpent:48250},{id:"C-1002",name:"Fathima Nazeer",phone:"071 234 5678",email:"",visits:12,totalSpent:31680},{id:"C-1003",name:"Kamal Silva",phone:"076 345 6789",email:"",visits:9,totalSpent:22840}];
-let session=load(KEY.session,null);
-let activeDataScope=session?.user_id||"legacy";
-function scopedKey(k){return activeDataScope==="legacy"?k:(k+"_"+activeDataScope)}
-let products=load(scopedKey(KEY.products),[]),sales=load(scopedKey(KEY.sales),[]),customers=load(scopedKey(KEY.customers),[]),purchases=load(scopedKey(KEY.purchases),[]),expenses=load(scopedKey(KEY.expenses),[]),settings=load(scopedKey(KEY.settings),{store:"My Store",branch:"Main Branch",currency:"LKR"}),cloud=load(KEY.cloud,{url:DEFAULT_SUPABASE_URL,key:DEFAULT_SUPABASE_KEY,businessId:"",branchId:"",userId:"",initialImportDone:false}),cart=[],activeCategory="All",editingProductId=null,lastReceipt=null,cloudSyncBusy=false,cloudConnected=false,cloudRefreshTimer=null,lastCloudSyncAt=0;
+function readAuthSession(){
+  try{
+    const tabSession=sessionStorage.getItem(KEY.session);
+    if(tabSession)return JSON.parse(tabSession);
+    // Move an existing login token into tab-scoped storage once, then clear old app storage.
+    const legacySession=localStorage.getItem(KEY.session);
+    if(legacySession){const parsed=JSON.parse(legacySession);sessionStorage.setItem(KEY.session,JSON.stringify(parsed));return parsed;}
+  }catch(_){ }
+  return null;
+}
+let session=readAuthSession();
+// Remove all old Dynamic POS browser data. Business records now live only in Supabase.
+try{
+  const oldKeys=[];
+  for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&key.startsWith("dynamicpos_"))oldKeys.push(key);}
+  oldKeys.forEach(key=>localStorage.removeItem(key));
+}catch(_){ }
+let activeDataScope=session?.user_id||"cloud";
+let products=[],sales=[],customers=[],purchases=[],expenses=[];
+let settings={store:"My Store",branch:"Main Branch",currency:"LKR"};
+let cloud={url:DEFAULT_SUPABASE_URL,key:DEFAULT_SUPABASE_KEY,businessId:"",branchId:"",userId:"",role:"",initialImportDone:false};
+let cart=[],activeCategory="All",editingProductId=null,lastReceipt=null,cloudSyncBusy=false,cloudConnected=false,cloudRefreshTimer=null,lastCloudSyncAt=0;
 let vehicleState={supported:false,enabled:false,visits:[],scope:""},vehicleActionBusy=false,vehicleAttempt=null;
-if(!cloud.url)cloud.url=DEFAULT_SUPABASE_URL;if(!cloud.key)cloud.key=DEFAULT_SUPABASE_KEY;
-function load(k,fallback){try{const v=localStorage.getItem(k);return v?JSON.parse(v):structuredClone(fallback)}catch(e){return structuredClone(fallback)}}
-function saveAll(){localStorage.setItem(scopedKey(KEY.products),JSON.stringify(products));localStorage.setItem(scopedKey(KEY.sales),JSON.stringify(sales));localStorage.setItem(scopedKey(KEY.customers),JSON.stringify(customers));localStorage.setItem(scopedKey(KEY.purchases),JSON.stringify(purchases));localStorage.setItem(scopedKey(KEY.expenses),JSON.stringify(expenses));localStorage.setItem(scopedKey(KEY.settings),JSON.stringify(settings));}
-function switchDataScope(userId){const next=String(userId||"legacy");if(next===activeDataScope)return;activeDataScope=next;vehicleState={supported:false,enabled:false,visits:[],scope:""};vehicleAttempt=null;products=load(scopedKey(KEY.products),[]);sales=load(scopedKey(KEY.sales),[]);customers=load(scopedKey(KEY.customers),[]);purchases=load(scopedKey(KEY.purchases),[]);expenses=load(scopedKey(KEY.expenses),[]);settings=load(scopedKey(KEY.settings),{store:"My Store",branch:"Main Branch",currency:"LKR"});cart=[];saveAll();renderAll();}
+function saveAll(){/* No business records are written to browser storage. Supabase is the sole data store. */}
+function switchDataScope(userId){
+  const next=String(userId||"cloud");if(next===activeDataScope)return;
+  activeDataScope=next;products=[];sales=[];customers=[];purchases=[];expenses=[];
+  settings={store:"My Store",branch:"Main Branch",currency:"LKR"};cart=[];
+  vehicleState={supported:false,enabled:false,visits:[],scope:""};vehicleAttempt=null;
+  renderAll();
+}
 function money(n){return new Intl.NumberFormat("en-LK",{style:"currency",currency:settings.currency||"LKR",maximumFractionDigits:2}).format(Number(n)||0)}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2600)}
@@ -339,6 +361,12 @@ function todaySales(){const today=new Date().toDateString();return sales.filter(
 function cashierMode(){return cloud.role==="cashier";}
 function canManage(){return ["owner","admin"].includes(cloud.role);}
 function canCreateProduct(){return ["owner","admin","cashier"].includes(cloud.role);}
+function requireCloudWrite(){
+  if(!navigator.onLine){toast("Internet connection required. No business data is saved on this device.");return false;}
+  if(!session?.access_token||!cloudConnected){toast("Please wait until your cloud store is connected.");return false;}
+  return true;
+}
+function pendingCloudCount(){return products.filter(x=>x.status==="pending"||x.cloudPriceDirty||x.cloudStockDirty).length+customers.filter(x=>x.status==="pending").length+sales.filter(x=>x.status!=="synced").length+purchases.filter(x=>x.status!=="synced").length+expenses.filter(x=>x.status!=="synced").length;}
 function applyRole(){const restricted=["dashboard","customers","reports","settings"];document.querySelectorAll(".nav-btn").forEach(b=>{b.hidden=(cashierMode()&&restricted.includes(b.dataset.view))||(b.dataset.view==="settings"&&!canManage());});document.querySelectorAll("button[onclick*=openProductModal]").forEach(b=>{b.hidden=!canCreateProduct();});document.querySelectorAll("button[onclick*=editProduct],button[onclick*=adjustStock]").forEach(b=>{b.hidden=!canManage();});const cloudPanel=document.getElementById("adminCloudSettings");if(cloudPanel)cloudPanel.hidden=true;document.querySelector(".profile-text b").textContent=session?.email||"Store user";document.querySelector(".profile-text small").textContent=cloud.role||"Not assigned";document.querySelector(".profile .avatar").textContent=(cloud.role||"U").slice(0,2).toUpperCase();if((cashierMode()&&restricted.includes(document.querySelector(".page.active")?.id.replace("page-","")))||(!canManage()&&document.querySelector(".page.active")?.id==="page-settings"))showPage("pos");}
 function showPage(name){if((cashierMode()&&["dashboard","customers","reports","settings"].includes(name))||(name==="settings"&&!canManage()))return toast("This page is not available to this account.");document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===name));const labels={dashboard:"Dashboard",pos:"Point of Sale",vehicles:"Vehicles",products:"Products",inventory:"Inventory",purchases:"Purchases",expenses:"Expenses",sales:"Sales",customers:"Customers",reports:"Reports",settings:"Settings"};document.getElementById("pageTitle").textContent=labels[name]||name;document.getElementById("crumb").textContent=labels[name]||name;document.getElementById("sidebar").classList.remove("open");renderAll();if(name==="pos")setTimeout(()=>document.getElementById("posSearch").focus(),50)}
 document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.view)));
@@ -349,7 +377,7 @@ function cashBalanceTotals(){const totalSales=sales.reduce((n,s)=>n+(Number(s.to
 function renderDashboard(){const ts=todaySales(),revenue=ts.reduce((a,s)=>a+s.total,0),units=products.reduce((a,p)=>a+p.stock,0),low=products.filter(p=>p.active&&p.stock<=10).length,cash=cashBalanceTotals();document.getElementById("statRevenue").textContent=money(revenue);document.getElementById("statTransactions").textContent=ts.length;document.getElementById("statStock").textContent=units.toLocaleString();document.getElementById("statLow").textContent=low;document.getElementById("statProductCount").textContent=products.filter(p=>p.active).length+" active products";document.getElementById("chartTotal").innerHTML=money(sales.reduce((a,s)=>a+s.total,0))+" <small>Recorded revenue</small>";document.getElementById("cashBalanceValue").textContent=money(cash.balance);document.getElementById("cashBalanceBreakdown").textContent="Sales "+money(cash.totalSales)+" − Purchases "+money(cash.totalPurchases)+" − Expenses "+money(cash.totalExpenses);
 const labels=[],values=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);labels.push(d.toLocaleDateString("en",{weekday:"short"}));values.push(sales.filter(s=>new Date(s.createdAt).toDateString()===d.toDateString()).reduce((a,s)=>a+s.total,0))}
 const max=Math.max(...values,1);document.getElementById("salesChart").innerHTML=values.map((v,i)=>`<div class="bar-col"><div class="bar ${i===6?"today":""}" style="height:${Math.max(3,v/max*100)}%"></div><span>${labels[i]}</span></div>`).join("");
-const recent=[...sales].sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,5);document.getElementById("recentSales").innerHTML=recent.length?tableSales(recent,false):emptyTable("No sales recorded yet","Completed transactions will appear here.");const pending=sales.filter(s=>s.status!=="synced").length+purchases.filter(p=>p.status!=="synced").length+expenses.filter(e=>e.status!=="synced").length;document.getElementById("syncStatusText").textContent=pending+" pending records";document.getElementById("syncStatusSub").textContent=pending?"Waiting for cloud synchronisation":(lastCloudSyncAt?"Auto refresh · last updated "+new Date(lastCloudSyncAt).toLocaleTimeString():"Auto refresh every 10 seconds");document.getElementById("syncProgress").style.width=pending?"38%":"100%";document.getElementById("syncHint").textContent=pending?"Pending changes will upload automatically when the cloud connection is available.":"Your cloud store is the main database. This device keeps a recovery cache.";document.getElementById("pendingBadge").style.display=pending?"inline":"none";document.getElementById("pendingBadge").textContent=pending}
+const recent=[...sales].sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,5);document.getElementById("recentSales").innerHTML=recent.length?tableSales(recent,false):emptyTable("No sales recorded yet","Completed transactions will appear here.");const pending=pendingCloudCount();document.getElementById("syncStatusText").textContent=pending+" pending records";document.getElementById("syncStatusSub").textContent=pending?"Waiting for cloud synchronisation":(lastCloudSyncAt?"Auto refresh · last updated "+new Date(lastCloudSyncAt).toLocaleTimeString():"Auto refresh every 10 seconds");document.getElementById("syncProgress").style.width=pending?"38%":"100%";document.getElementById("syncHint").textContent=pending?"Waiting for the cloud to confirm these changes. Keep this page open until they are confirmed.":"Business records are stored in your cloud account only. This device does not save local business data.";document.getElementById("pendingBadge").style.display=pending?"inline":"none";document.getElementById("pendingBadge").textContent=pending}
 function renderPOS(){const cats=["All",...new Set(products.filter(p=>p.active).map(p=>p.category))];document.getElementById("categories").innerHTML=cats.map(c=>`<button class="${c===activeCategory?"active":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{activeCategory=b.dataset.cat;renderPOS()});const q=(document.getElementById("posSearch").value||"").trim().toLowerCase();const filtered=products.filter(p=>p.active&&(activeCategory==="All"||p.category===activeCategory)&&(!q||[p.name,p.sku,p.barcode].some(v=>(v||"").toLowerCase().includes(q))));document.getElementById("posProducts").innerHTML=filtered.map(p=>`<button class="product-card" ${p.stock<=0?"disabled":""} onclick="addToCart('${p.id}')"><div class="product-visual ${p.category.toLowerCase()}">${esc(p.name.split(" ").slice(0,2).map(x=>x[0]).join(""))}<span class="stock-tag">${p.stock} left</span></div><div class="product-info"><small>${esc(p.category)}</small><b>${esc(p.name)}</b><div class="product-price"><strong>${money(p.price)}</strong><span class="plus">＋</span></div></div></button>`).join("")||emptyTable("No products found","Try a different search or category.");renderCart()}
 document.getElementById("posSearch").addEventListener("input",renderPOS);
 document.getElementById("posSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){const q=e.target.value.trim().toLowerCase();const match=products.find(p=>p.active&&(p.barcode||"").toLowerCase()===q||p.sku.toLowerCase()===q);if(match){addToCart(match);e.target.value="";renderPOS()}}});
@@ -365,11 +393,11 @@ document.getElementById("confirmSale").onclick=completeSale;
 async function completeSale(){if(!cart.length||vehicleActionBusy)return;if(!vehicleReady())return toast("Vehicle billing is temporarily unavailable. Please try again later.");const visit=activeVehicles().find(v=>v.id===document.getElementById("saleCustomer").value);if(!visit)return toast("Select a registered, available vehicle.");const {subtotal,discount,total}=cartTotals(),method=document.getElementById("paymentMethod").value,cash=Number(document.getElementById("cashReceived").value)||0;if(method==="Cash"&&cash>0&&cash<total)return toast("Cash received is less than the total.");for(const l of cart){const p=products.find(x=>x.id===l.productId);if(!p||p.stock<l.quantity)return toast("Stock changed. Please review the cart.")}const now=new Date(),saleId=id(),sale={id:saleId,receiptNo:"DP-"+now.getFullYear()+String(now.getMonth()+1).padStart(2,"0")+String(now.getDate()).padStart(2,"0")+"-"+saleId.slice(0,6).toUpperCase(),createdAt:now.toISOString(),items:cart.map(l=>{const p=products.find(x=>x.id===l.productId);return{productId:p.id,productName:p.name,sku:p.sku,quantity:l.quantity,unitPrice:p.price,costPrice:p.cost,lineTotal:p.price*l.quantity}}),subtotal,discount,tax:0,total,paymentMethod:method,cashReceived:cash,changeDue:Math.max(0,cash-total),customerId:null,vehicleVisitId:visit.id,vehicleNumber:visit.number,cashier:session?.email||"Store user",status:"pending"};return completeVehicleSale(sale)}
 function renderProducts(){const q=(document.getElementById("productSearch")?.value||"").toLowerCase();const rows=products.filter(p=>[p.name,p.sku,p.barcode].some(x=>(x||"").toLowerCase().includes(q)));document.getElementById("productCount").textContent=products.length+" products";document.getElementById("productsTable").innerHTML=rows.length?`<table><thead><tr><th>PRODUCT</th><th>SKU / BARCODE</th><th>CATEGORY</th><th>SELLING PRICE</th><th>STOCK</th><th>ACTION</th></tr></thead><tbody>${rows.map(p=>`<tr><td><div class="table-product"><span class="letter">${esc(p.name[0])}</span><b>${esc(p.name)}</b></div></td><td><span class="mono">${esc(p.sku)}</span><br><small class="muted">${esc(p.barcode||"—")}</small></td><td>${esc(p.category)}</td><td><b>${money(p.price)}</b></td><td>${p.stock} ${esc(p.unit)}</td><td>${canManage()?`<button class="btn ghost small" onclick="editProduct('${p.id}')">Edit</button>`:`<span class="badge">View only</span>`}</td></tr>`).join("")}</tbody></table>`:emptyTable("No products found","Add a product to your catalogue.") }
 document.getElementById("productSearch").addEventListener("input",renderProducts);
-function openProductModal(pid=null){if(!canCreateProduct())return toast("Product creation is not available for this account.");if(pid&&!canManage())return toast("Cashier accounts can add new products but cannot edit existing products.");editingProductId=pid;const p=pid?products.find(x=>x.id===pid):null,cashier=cashierMode();document.getElementById("productModalTitle").textContent=p?"Edit product":"Add product";document.getElementById("productModalHint").textContent=cashier?"Cashier can add a new catalogue item. Opening stock is set to zero; record stock through a purchase bill.":"Add or update a product in your store catalogue.";document.getElementById("pStockLabel").textContent=cashier?"Opening stock (Cashier: fixed at zero)":"Opening stock";for(const [idv,val] of Object.entries({pName:p?.name||"",pSku:p?.sku||"",pBarcode:p?.barcode||"",pCategory:p?.category||"Grocery",pUnit:p?.unit||"unit",pPrice:p?.price??"",pCost:p?.cost??"",pStock:cashier?0:(p?.stock??"")}))document.getElementById(idv).value=val;document.getElementById("pStock").disabled=cashier;openModal("productModal")}
+function openProductModal(pid=null){if(!requireCloudWrite())return;if(!canCreateProduct())return toast("Product creation is not available for this account.");if(pid&&!canManage())return toast("Cashier accounts can add new products but cannot edit existing products.");editingProductId=pid;const p=pid?products.find(x=>x.id===pid):null,cashier=cashierMode();document.getElementById("productModalTitle").textContent=p?"Edit product":"Add product";document.getElementById("productModalHint").textContent=cashier?"Cashier can add a new catalogue item. Opening stock is set to zero; record stock through a purchase bill.":"Add or update a product in your store catalogue.";document.getElementById("pStockLabel").textContent=cashier?"Opening stock (Cashier: fixed at zero)":"Opening stock";for(const [idv,val] of Object.entries({pName:p?.name||"",pSku:p?.sku||"",pBarcode:p?.barcode||"",pCategory:p?.category||"Grocery",pUnit:p?.unit||"unit",pPrice:p?.price??"",pCost:p?.cost??"",pStock:cashier?0:(p?.stock??"")}))document.getElementById(idv).value=val;document.getElementById("pStock").disabled=cashier;openModal("productModal")}
 function editProduct(pid){if(!canManage())return toast("Only Admin can edit an existing product.");openProductModal(pid)}
-document.getElementById("saveProduct").onclick=()=>{if(!canCreateProduct())return toast("Product creation is not available for this account.");const cashier=cashierMode();if(cashier&&editingProductId)return toast("Cashier accounts can add new products only.");const name=document.getElementById("pName").value.trim(),sku=document.getElementById("pSku").value.trim(),price=Number(document.getElementById("pPrice").value);if(!name||!sku||price<=0)return toast("Enter product name, SKU and a valid price.");if(products.some(p=>String(p.sku||"").toLowerCase()===sku.toLowerCase()&&p.id!==editingProductId))return toast("That SKU already exists.");const old=products.find(p=>p.id===editingProductId),stock=cashier?0:Math.max(0,Number(document.getElementById("pStock").value)||0),cost=Math.max(0,Number(document.getElementById("pCost").value)||0);const product={id:old?.id||id(),name,sku,barcode:document.getElementById("pBarcode").value.trim(),category:document.getElementById("pCategory").value,unit:document.getElementById("pUnit").value,price,cost,stock,active:true,status:cashier?"pending":(old?.status||"pending"),cloudStockDirty:!cashier&&!!old&&(old.cloudStockDirty||Number(old.stock)!==stock),cloudPriceDirty:!cashier&&!!old&&(old.cloudPriceDirty||Number(old.price)!==price||Number(old.cost)!==cost)};if(old)products=products.map(p=>p.id===old.id?product:p);else products.push(product);saveAll();closeModal("productModal");renderAll();toast(old?"Product updated.":"Product added. Cashier-added products start with zero stock.");if(session&&navigator.onLine)syncCloudData({quiet:true})};
+document.getElementById("saveProduct").onclick=async()=>{if(!requireCloudWrite())return;if(!canCreateProduct())return toast("Product creation is not available for this account.");const cashier=cashierMode();if(cashier&&editingProductId)return toast("Cashier accounts can add new products only.");const name=document.getElementById("pName").value.trim(),sku=document.getElementById("pSku").value.trim(),price=Number(document.getElementById("pPrice").value);if(!name||!sku||price<=0)return toast("Enter product name, SKU and a valid price.");if(products.some(p=>String(p.sku||"").toLowerCase()===sku.toLowerCase()&&p.id!==editingProductId))return toast("That SKU already exists.");const old=products.find(p=>p.id===editingProductId),stock=cashier?0:Math.max(0,Number(document.getElementById("pStock").value)||0),cost=Math.max(0,Number(document.getElementById("pCost").value)||0);const product={id:old?.id||id(),name,sku,barcode:document.getElementById("pBarcode").value.trim(),category:document.getElementById("pCategory").value,unit:document.getElementById("pUnit").value,price,cost,stock,active:true,status:cashier?"pending":(old?.status||"pending"),cloudStockDirty:!cashier&&!!old&&(old.cloudStockDirty||Number(old.stock)!==stock),cloudPriceDirty:!cashier&&!!old&&(old.cloudPriceDirty||Number(old.price)!==price||Number(old.cost)!==cost)};if(old)products=products.map(p=>p.id===old.id?product:p);else products.push(product);saveAll();closeModal("productModal");renderAll();const ok=await syncCloudData({quiet:true});toast(ok?(old?"Product updated in the cloud.":"Product added to the cloud. Cashier-added products start with zero stock."):"Cloud save is pending. Keep this page open; automatic retry is enabled.");};
 function renderInventory(){const low=products.filter(p=>p.stock<=10);document.getElementById("invProducts").textContent=products.length;document.getElementById("invLow").textContent=low.length;document.getElementById("invUnits").textContent=products.reduce((a,p)=>a+p.stock,0).toLocaleString();document.getElementById("inventoryTable").innerHTML=products.length?`<table><thead><tr><th>PRODUCT</th><th>SKU</th><th>ON HAND</th><th>LEVEL</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>${products.map(p=>`<tr><td><div class="table-product"><span class="letter">${esc(p.name[0])}</span><b>${esc(p.name)}</b></div></td><td class="mono">${esc(p.sku)}</td><td><b>${p.stock}</b> ${esc(p.unit)}</td><td><div style="width:90px;height:5px;background:#eff1f6;border-radius:8px;overflow:hidden"><span style="display:block;height:100%;width:${Math.min(100,p.stock/60*100)}%;background:${p.stock<=10?"#dda24e":"#7b73dd"}"></span></div></td><td><span class="badge ${p.stock<=10?"warn":"ok"}">${p.stock<=10?"Low stock":"In stock"}</span></td><td><button class="btn ghost small" onclick="adjustStock('${p.id}')">Adjust</button></td></tr>`).join("")}</tbody></table>`:emptyTable("No inventory","Add products to start tracking stock.")}
-function adjustStock(pid){if(!canManage())return toast("Manual stock adjustment is not permitted.");const p=products.find(x=>x.id===pid);const val=prompt("Enter the new stock quantity for "+p.name,p.stock);if(val===null)return;const n=Number(val);if(!Number.isFinite(n)||n<0)return toast("Enter a valid stock quantity.");p.stock=n;p.cloudStockDirty=true;saveAll();renderAll();toast("Stock updated.");if(session&&navigator.onLine)syncCloudData({quiet:true})}
+async function adjustStock(pid){if(!requireCloudWrite())return;if(!canManage())return toast("Manual stock adjustment is not permitted.");const p=products.find(x=>x.id===pid);const val=prompt("Enter the new stock quantity for "+p.name,p.stock);if(val===null)return;const n=Number(val);if(!Number.isFinite(n)||n<0)return toast("Enter a valid stock quantity.");p.stock=n;p.cloudStockDirty=true;saveAll();renderAll();const ok=await syncCloudData({quiet:true});toast(ok?"Stock updated in the cloud.":"Stock update is pending. Keep this page open; automatic retry is enabled.");}
 function tableSales(rows,actions=true){return `<table><thead><tr><th>RECEIPT</th><th>DATE</th><th>ITEMS</th><th>PAYMENT</th><th>AMOUNT</th>${actions?"<th></th>":""}</tr></thead><tbody>${rows.map(s=>`<tr><td><b style="color:#6c63d9">${esc(s.receiptNo)}</b></td><td>${new Date(s.createdAt).toLocaleDateString()}</td><td>${s.items.reduce((a,i)=>a+i.quantity,0)}</td><td>${esc(s.paymentMethod)}</td><td><b>${money(s.total)}</b></td>${actions?`<td><button class="btn ghost small" onclick="openSaleReceipt('${s.id}')">Receipt</button></td>`:""}</tr>`).join("")}</tbody></table>`}
 function getPurchaseItems(p){
   if(Array.isArray(p.items))return p.items;
@@ -423,10 +451,12 @@ function updatePurchaseBillTotal(){
   document.getElementById('purchaseBillTotal').textContent=money(total);return total;
 }
 function openPurchaseModal(){
+  if(!requireCloudWrite())return;
   document.getElementById('purchaseDate').value=todayDateValue();document.getElementById('purchaseSupplier').value='';document.getElementById('purchaseInvoice').value='';document.getElementById('purchaseNotes').value='';document.getElementById('purchaseLines').innerHTML='';addPurchaseLine();openModal('purchaseModal');
 }
 document.getElementById('addPurchaseLine').addEventListener('click',addPurchaseLine);
 document.getElementById('savePurchaseNewProduct').addEventListener('click',()=>{
+  if(!requireCloudWrite())return;
   const name=document.getElementById('pnName').value.trim(),sku=document.getElementById('pnSku').value.trim(),barcode=document.getElementById('pnBarcode').value.trim(),cost=Number(document.getElementById('pnCost').value)||0,price=Number(document.getElementById('pnPrice').value)||0,target=window.purchaseNewProductTarget;
   if(!target||!document.getElementById('purchaseModal').classList.contains('show'))return toast('Purchase bill is no longer open.');
   if(!name||!sku||cost<=0||price<=0)return toast('Enter item name, item code, purchase cost and selling price.');
@@ -434,7 +464,8 @@ document.getElementById('savePurchaseNewProduct').addEventListener('click',()=>{
   if(barcode&&products.some(p=>String(p.barcode||'').toLowerCase()===barcode.toLowerCase()))return toast('This barcode already exists. Search and select that item instead.');
   const product={id:id(),name,sku,barcode,category:document.getElementById('pnCategory').value,unit:document.getElementById('pnUnit').value,price,cost,stock:0,active:true,status:"pending"};products.push(product);saveAll();setPurchaseLineProduct(target,product);closeModal('purchaseNewProductModal');window.purchaseNewProductTarget=null;toast('New item added to catalogue and purchase bill.');
 });
-document.getElementById('savePurchase').onclick=()=>{
+document.getElementById('savePurchase').onclick=async()=>{
+  if(!requireCloudWrite())return;
   const date=document.getElementById('purchaseDate').value,supplier=document.getElementById('purchaseSupplier').value.trim(),invoiceNo=document.getElementById('purchaseInvoice').value.trim(),notes=document.getElementById('purchaseNotes').value.trim();
   if(!date||!supplier)return toast('Enter the purchase date and supplier.');
   const lineRows=[...document.querySelectorAll('#purchaseLines .purchase-line-row')];if(!lineRows.length)return toast('Add at least one item to this bill.');
@@ -447,19 +478,19 @@ document.getElementById('savePurchase').onclick=()=>{
   }
   const amount=Number(items.reduce((sum,item)=>sum+item.lineTotal,0).toFixed(2));if(amount<=0)return toast('Purchase bill total must be greater than zero.');
   for(const item of items){const product=products.find(p=>p.id===item.productId);if(!product)continue;const oldStock=Number(product.stock)||0,oldCost=Number(product.cost)||0,newStock=oldStock+item.quantity;product.cost=newStock>0?Number(((oldStock*oldCost+item.quantity*item.unitCost)/newStock).toFixed(2)):item.unitCost;product.price=item.sellingPrice;product.stock=newStock;}
-  purchases.push({id:id(),date,supplier,invoiceNo,items,amount,notes,createdAt:new Date().toISOString(),status:"pending"});saveAll();closeModal('purchaseModal');renderAll();toast(`Purchase bill saved with ${items.length} item${items.length===1?'':'s'}. Stock and selling prices updated.`);if(session&&navigator.onLine)syncCloudData({quiet:true});
+  purchases.push({id:id(),date,supplier,invoiceNo,items,amount,notes,createdAt:new Date().toISOString(),status:"pending"});saveAll();closeModal('purchaseModal');renderAll();const ok=await syncCloudData({quiet:true});toast(ok?`Purchase bill saved to the cloud with ${items.length} item${items.length===1?'':'s'}. Stock and selling prices updated.`:"Purchase is not yet confirmed by the cloud. Keep this page open; automatic retry is enabled.");
 };
 function renderExpenses(){const q=(document.getElementById("expenseSearch")?.value||"").toLowerCase();const rows=[...expenses].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).filter(e=>[e.category,e.description,e.reference].join(" ").toLowerCase().includes(q));const total=expenses.reduce((n,e)=>n+(Number(e.amount)||0),0),month=expenses.filter(e=>(e.date||"").startsWith(monthValue())).reduce((n,e)=>n+(Number(e.amount)||0),0);document.getElementById("expenseTotal").textContent=money(total);document.getElementById("expenseCount").textContent=expenses.length;document.getElementById("expenseMonthTotal").textContent=money(month);document.getElementById("expensesTable").innerHTML=rows.length?`<table><thead><tr><th>DATE</th><th>CATEGORY</th><th>DESCRIPTION</th><th>REFERENCE</th><th>AMOUNT</th></tr></thead><tbody>${rows.map(e=>`<tr><td>${esc(e.date)}</td><td><span class="badge warn">${esc(e.category)}</span></td><td>${esc(e.description||"—")}</td><td class="mono">${esc(e.reference||"—")}</td><td class="record-total">${money(e.amount)}</td></tr>`).join("")}</tbody></table>`:emptyTable("No expenses recorded","Add your first business expense to see it here.")}
 document.getElementById("expenseSearch").addEventListener("input",renderExpenses);
-function openExpenseModal(){document.getElementById("expenseDate").value=todayDateValue();document.getElementById("expenseCategory").value="Rent";document.getElementById("expenseDescription").value="";document.getElementById("expenseAmount").value="";document.getElementById("expenseReference").value="";openModal("expenseModal")}
-document.getElementById("saveExpense").onclick=()=>{const date=document.getElementById("expenseDate").value,category=document.getElementById("expenseCategory").value,amount=Number(document.getElementById("expenseAmount").value)||0;if(!date||amount<=0)return toast("Enter an expense date and a valid amount.");expenses.push({id:id(),date,category,description:document.getElementById("expenseDescription").value.trim(),amount,reference:document.getElementById("expenseReference").value.trim(),createdAt:new Date().toISOString(),status:"pending"});saveAll();closeModal("expenseModal");renderAll();toast("Expense saved.");if(session&&navigator.onLine)syncCloudData({quiet:true})};
+function openExpenseModal(){if(!requireCloudWrite())return;document.getElementById("expenseDate").value=todayDateValue();document.getElementById("expenseCategory").value="Rent";document.getElementById("expenseDescription").value="";document.getElementById("expenseAmount").value="";document.getElementById("expenseReference").value="";openModal("expenseModal")}
+document.getElementById("saveExpense").onclick=async()=>{if(!requireCloudWrite())return;const date=document.getElementById("expenseDate").value,category=document.getElementById("expenseCategory").value,amount=Number(document.getElementById("expenseAmount").value)||0;if(!date||amount<=0)return toast("Enter an expense date and a valid amount.");expenses.push({id:id(),date,category,description:document.getElementById("expenseDescription").value.trim(),amount,reference:document.getElementById("expenseReference").value.trim(),createdAt:new Date().toISOString(),status:"pending"});saveAll();closeModal("expenseModal");renderAll();const ok=await syncCloudData({quiet:true});toast(ok?"Expense saved to the cloud.":"Expense is not yet confirmed by the cloud. Keep this page open; automatic retry is enabled.");};
 
 function renderSales(){const q=(document.getElementById("salesSearch")?.value||"").toLowerCase();const rows=[...sales].sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).filter(s=>[s.receiptNo,s.vehicleNumber||""].join(" ").toLowerCase().includes(q));document.getElementById("salesCount").textContent=sales.length+" transactions";document.getElementById("salesTable").innerHTML=rows.length?tableSales(rows):emptyTable("No sales found","Completed sales will appear here.")}
 document.getElementById("salesSearch").addEventListener("input",renderSales);
 function renderCustomers(){const q=(document.getElementById("customerSearch")?.value||"").toLowerCase(),rows=customers.filter(c=>(c.name+" "+c.phone).toLowerCase().includes(q));document.getElementById("customerCount").textContent=customers.length+" customers";document.getElementById("customersTable").innerHTML=rows.length?`<table><thead><tr><th>CUSTOMER</th><th>PHONE</th><th>VISITS</th><th>LIFETIME SPEND</th></tr></thead><tbody>${rows.map(c=>`<tr><td><div class="table-product"><span class="letter">${esc(c.name.split(" ").map(x=>x[0]).join("").slice(0,2))}</span><b>${esc(c.name)}</b></div></td><td>${esc(c.phone||"—")}</td><td>${c.visits||0}</td><td><b>${money(c.totalSpent||0)}</b></td></tr>`).join("")}</tbody></table>`:emptyTable("No customers found","Add a customer to start a customer list.")}
 document.getElementById("customerSearch").addEventListener("input",renderCustomers);
-function openCustomerModal(){if(!canManage())return toast("Customer management is not permitted.");["cName","cPhone","cEmail"].forEach(x=>document.getElementById(x).value="");openModal("customerModal")}
-document.getElementById("saveCustomer").onclick=()=>{if(!canManage())return toast("Customer management is not permitted.");const name=document.getElementById("cName").value.trim();if(!name)return toast("Customer name is required.");customers.push({id:id(),name,phone:document.getElementById("cPhone").value.trim(),email:document.getElementById("cEmail").value.trim(),visits:0,totalSpent:0});saveAll();closeModal("customerModal");renderAll();toast("Customer saved.");if(session&&navigator.onLine)syncCloudData({quiet:true})};
+function openCustomerModal(){if(!requireCloudWrite())return;if(!canManage())return toast("Customer management is not permitted.");["cName","cPhone","cEmail"].forEach(x=>document.getElementById(x).value="");openModal("customerModal")}
+document.getElementById("saveCustomer").onclick=async()=>{if(!requireCloudWrite())return;if(!canManage())return toast("Customer management is not permitted.");const name=document.getElementById("cName").value.trim();if(!name)return toast("Customer name is required.");customers.push({id:id(),name,phone:document.getElementById("cPhone").value.trim(),email:document.getElementById("cEmail").value.trim(),visits:0,totalSpent:0,status:"pending"});saveAll();closeModal("customerModal");renderAll();const ok=await syncCloudData({quiet:true});toast(ok?"Customer saved to the cloud.":"Customer is not yet confirmed by the cloud. Keep this page open; automatic retry is enabled.");};
 function todayDateValue(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function monthValue(){return todayDateValue().slice(0,7)}
 function localDateKey(value){if(!value)return "";if(/^\d{4}-\d{2}-\d{2}$/.test(String(value)))return String(value);const d=new Date(value);if(Number.isNaN(d.getTime()))return "";return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -485,22 +516,20 @@ function renderSettings(){
   document.getElementById("businessId").textContent=cloud.businessId||"Created after sign-in";
   document.getElementById("branchId").textContent=cloud.branchId||"Created after sign-in";
   document.getElementById("cloudStatus").textContent=session?"Signed in · "+(cloudConnected?"Cloud online":"Connecting / offline"):"Sign-in required";
-  const pending=sales.filter(x=>x.status!=="synced").length+purchases.filter(x=>x.status!=="synced").length+expenses.filter(x=>x.status!=="synced").length;
+  const pending=pendingCloudCount();
   document.getElementById("cloudQueue").textContent=String(pending);
   document.getElementById("pendingSalesSetting").textContent=String(pending);
   document.getElementById("deviceStatus").textContent=navigator.onLine?"Online":"Offline";
   document.getElementById("cloudMessage").textContent=session?"Cloud account: "+(session.email||"authenticated user")+". Data is synchronized with this branch.":"Sign in to load your store data from Supabase.";
 }
-document.getElementById("saveStore").onclick=async()=>{if(!canManage())return toast("Store settings are not permitted.");
+document.getElementById("saveStore").onclick=async()=>{if(!requireCloudWrite())return;if(!canManage())return toast("Store settings are not permitted.");
   const wantedStore=document.getElementById("settingStore").value.trim()||"My Store",wantedBranch=document.getElementById("settingBranch").value.trim()||"Main Branch";
-  settings={store:wantedStore,branch:wantedBranch,currency:document.getElementById("settingCurrency").value};
-  saveAll();renderAll();toast("Store profile saved locally.");
-  if(session&&navigator.onLine){try{await ensureCloudStore();await cloudRpc("update_store_profile",{p_business_id:cloud.businessId,p_branch_id:cloud.branchId,p_store_name:wantedStore,p_branch_name:wantedBranch});settings.store=wantedStore;settings.branch=wantedBranch;saveAll();renderAll();setCloudMessage("Store profile updated.");}catch(e){setCloudMessage(e.message);}}
+  try{await ensureCloudStore();await cloudRpc("update_store_profile",{p_business_id:cloud.businessId,p_branch_id:cloud.branchId,p_store_name:wantedStore,p_branch_name:wantedBranch});settings={store:wantedStore,branch:wantedBranch,currency:document.getElementById("settingCurrency").value};renderAll();setCloudMessage("");toast("Store profile updated in the cloud.");}catch(e){setCloudMessage(e.message);toast("Store profile could not be updated. Please retry.");}
 };
 document.getElementById("saveCloud").onclick=()=>{if(!canManage())return toast("This action is not available for this account.");
   cloud.url=document.getElementById("cloudUrl").value.trim().replace(/\/$/,"");
   cloud.key=document.getElementById("cloudKey").value.trim();
-  localStorage.setItem(KEY.cloud,JSON.stringify(cloud));renderSettings();toast("Settings saved.");
+  renderSettings();toast("Settings saved.");
 };
 function setCloudMessage(message){const el=document.getElementById("cloudMessage");if(el)el.textContent=message?"Store service is temporarily unavailable. Please contact your administrator.":"";}
 async function cloudRequest(path,options={}){
@@ -535,18 +564,24 @@ function storeSession(result){
   if(previousUserId&&previousUserId!==userId){cloud.businessId="";cloud.branchId="";cloud.initialImportDone=false;cloud.role="";}
   switchDataScope(userId);
   cloud.userId=userId;
-  localStorage.setItem(KEY.cloud,JSON.stringify(cloud));
+  
   session={access_token:result.access_token,refresh_token:result.refresh_token,expires_at:Date.now()+(result.expires_in||3600)*1000,user_id:userId,email:result.user?.email||session?.email||""};
-  localStorage.setItem(KEY.session,JSON.stringify(session));
+  try{sessionStorage.setItem(KEY.session,JSON.stringify(session));}catch(_){ }
 }
 async function finishCloudAuthentication(result){
   storeSession(result);renderSettings();setGateMessage("Signing in…");
   try{
     await ensureCloudStore();
-    const synced=await syncCloudData({quiet:true});
-    if(!synced)throw new Error("Unable to load your store. Please contact your administrator.");
-    hideAuthGate();startCloudRefresh();renderAll();setGateMessage("You are signed in.");toast("Welcome back.");
-  }catch(error){showAuthGate("Unable to open your store. Please check your details or contact your administrator.");setCloudMessage(error.message);session=null;cloud.role="";cloudConnected=false;localStorage.removeItem(KEY.session);localStorage.setItem(KEY.cloud,JSON.stringify(cloud));if(cloudRefreshTimer)clearInterval(cloudRefreshTimer);}
+  }catch(error){
+    showAuthGate("Unable to open your store. Please check your details or contact your administrator.");
+    setCloudMessage(error.message);
+    throw error;
+  }
+  // A successful Supabase sign-in must not be undone by a temporary data-refresh failure.
+  hideAuthGate();renderAll();setGateMessage("You are signed in.");toast("Welcome back.");
+  const synced=await syncCloudData({quiet:true});
+  if(!synced)setCloudMessage("Store information will refresh when the connection is available.");
+  startCloudRefresh();
 }
 async function performCloudSignIn(email,password){
   if(!email||!password)throw new Error("Enter your email and password.");
@@ -557,24 +592,24 @@ document.getElementById("gateSignIn").onclick=async()=>{try{document.getElementB
 document.getElementById("gatePassword").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("gateSignIn").click();});
 document.getElementById("cloudLogin").onclick=async()=>{try{await performCloudSignIn(document.getElementById("cloudEmail").value.trim(),document.getElementById("cloudPassword").value);}catch(e){const message="Unable to sign in. Please check your details or contact your administrator.";setCloudMessage(message);toast(message);}};
 document.getElementById("topLogout").onclick=()=>document.getElementById("cloudLogout").click();
-document.getElementById("cloudLogout").onclick=async()=>{try{if(session?.access_token)await cloudRequest("/auth/v1/logout",{method:"POST"});}catch(_){}session=null;cloud.role="";cloudConnected=false;localStorage.removeItem(KEY.session);localStorage.setItem(KEY.cloud,JSON.stringify(cloud));if(cloudRefreshTimer)clearInterval(cloudRefreshTimer);vehicleState={supported:false,enabled:false,visits:[],scope:""};vehicleAttempt=null;showAuthGate("You have signed out.");renderSettings();};
+document.getElementById("cloudLogout").onclick=async()=>{try{if(session?.access_token)await cloudRequest("/auth/v1/logout",{method:"POST"});}catch(_){}session=null;cloud.role="";cloud.userId="";cloud.businessId="";cloud.branchId="";cloudConnected=false;try{sessionStorage.removeItem(KEY.session);}catch(_){ }if(cloudRefreshTimer)clearInterval(cloudRefreshTimer);products=[];sales=[];customers=[];purchases=[];expenses=[];cart=[];settings={store:"My Store",branch:"Main Branch",currency:"LKR"};vehicleState={supported:false,enabled:false,visits:[],scope:""};vehicleAttempt=null;showAuthGate("You have signed out.");renderAll();};
 async function refreshCloudSession(){
   if(!session?.refresh_token)return false;
   try{
     const r=await cloudRequest("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:JSON.stringify({refresh_token:session.refresh_token})});
     storeSession(r);return true;
-  }catch(e){session=null;localStorage.removeItem(KEY.session);return false;}
+  }catch(e){session=null;try{sessionStorage.removeItem(KEY.session);}catch(_){ }return false;}
 }
 async function ensureCloudStore(){
   if(!session?.access_token||!session?.user_id)throw new Error("Please sign in to continue.");
   if(cloud.userId&&cloud.userId!==session.user_id)throw new Error("Please sign out and sign in with your assigned account.");
   if(session.expires_at<Date.now()+60000&&!await refreshCloudSession())throw new Error("Your session expired. Please sign in again.");
-  let result;try{result=await cloudRpc("setup_my_store",{p_store_name:settings.store||"My Store",p_branch_name:settings.branch||"Main Branch"});}catch(error){if(/POS_(ROLE|ADMIN)_REQUIRED/.test(error.message)){cloud.role="";session=null;localStorage.removeItem(KEY.session);localStorage.setItem(KEY.cloud,JSON.stringify(cloud));showAuthGate(error.message);if(cloudRefreshTimer)clearInterval(cloudRefreshTimer);}throw error;}
+  let result;try{result=await cloudRpc("setup_my_store",{p_store_name:settings.store||"My Store",p_branch_name:settings.branch||"Main Branch"});}catch(error){if(/POS_(ROLE|ADMIN)_REQUIRED/.test(error.message)){cloud.role="";session=null;try{sessionStorage.removeItem(KEY.session);}catch(_){ }showAuthGate(error.message);if(cloudRefreshTimer)clearInterval(cloudRefreshTimer);}throw error;}
   if(!["owner","admin","cashier"].includes(result?.role)||!result.businessId||!result.branchId)throw new Error("This account is not set up. Please contact your administrator.");
   cloud.role=result.role;cloud.businessId=result.businessId;cloud.branchId=result.branchId;cloud.userId=session.user_id;
   if(result.storeName)settings.store=result.storeName;
   if(result.branchName)settings.branch=result.branchName;
-  localStorage.setItem(KEY.cloud,JSON.stringify(cloud));saveAll();renderSettings();
+  saveAll();renderSettings();
   return result;
 }
 function isDemoProduct(p){return String(p.id||"").startsWith("demo-");}
@@ -585,9 +620,8 @@ function pendingPurchaseQuantity(productId){
 function pendingSaleQuantity(productId){
   return sales.filter(s=>s.status!=="synced").reduce((n,s)=>n+(s.items||[]).filter(i=>i.productId===productId).reduce((a,i)=>a+(Number(i.quantity)||0),0),0);
 }
-function productCloudPayload(p,firstImport){
-  let baseline=Number(p.stock)||0;
-  if(!firstImport)baseline=Math.max(0,baseline-pendingPurchaseQuantity(p.id)+pendingSaleQuantity(p.id));
+function productCloudPayload(p){
+  const baseline=Math.max(0,(Number(p.stock)||0)-pendingPurchaseQuantity(p.id)+pendingSaleQuantity(p.id));
   return {id:String(p.id),name:p.name,sku:p.sku,barcode:p.barcode||null,category:p.category||"Other",unit:p.unit||"unit",price:Number(p.price)||0,cost:Number(p.cost)||0,stock:baseline,active:p.active!==false};
 }
 function cloudPurchasePayload(p){
@@ -599,86 +633,68 @@ function cloudSalePayload(s){
     items:(s.items||[]).map(i=>({product_id:(i.productId&&!String(i.productId).startsWith("demo-"))?String(i.productId):null,product_name:i.productName||"Item",sku:i.sku||null,quantity:Number(i.quantity)||1,unit_price:Number(i.unitPrice)||0,cost_price:Number(i.costPrice)||0,line_total:Number(i.lineTotal)||0}))};
 }
 function mergeRemoteRows(localRows,remoteRows,keepLocal=()=>false){
-  const map=new Map((remoteRows||[]).map(row=>[String(row.id),row]));
+  const map=new Map((remoteRows||[]).map(row=>[String(row.id),{...row,status:"synced"}]));
   for(const row of localRows||[]){const key=String(row.id);if(!map.has(key)&&keepLocal(row))map.set(key,row);}
   return [...map.values()];
 }
 async function syncCloudData({quiet=false}={}){
-  if(cloudSyncBusy||vehicleActionBusy)return;
-  if(!navigator.onLine){if(!quiet)toast("Offline. Changes remain saved on this device.");return;}
-  if(!session?.access_token){if(!quiet)toast("Please sign in to continue.");return;}
+  if(cloudSyncBusy||vehicleActionBusy)return false;
+  if(!navigator.onLine){if(!quiet)toast("Internet connection required. Business data is not saved on this device.");return false;}
+  if(!session?.access_token){if(!quiet)toast("Please sign in to continue.");return false;}
   cloudSyncBusy=true;
   try{
     if(session.expires_at<Date.now()+60000&&!await refreshCloudSession())throw new Error("Session expired. Sign in again.");
     await ensureCloudStore();
-    const remoteBefore=await cloudRpc("get_dynamic_pos_data",{p_business_id:cloud.businessId,p_branch_id:cloud.branchId});
-    applyVehicleSnapshot(remoteBefore);
-    const hasRemoteData=(remoteBefore.products||[]).length+(remoteBefore.sales||[]).length+(remoteBefore.purchases||[]).length+(remoteBefore.expenses||[]).length+(remoteBefore.customers||[]).length>0;
-    const firstImport=!cashierMode()&&!hasRemoteData;
-    if(firstImport){
-      // This is the first cloud import for this account. Include the current device's
-      // existing transaction history once; stock is imported as a snapshot below.
-      sales.forEach(x=>x.status="pending");purchases.forEach(x=>x.status="pending");expenses.forEach(x=>x.status="pending");saveAll();
-    }
+    const pendingProducts=products.filter(p=>!isDemoProduct(p)&&p.status==="pending");
+    const pendingCustomers=customers.filter(c=>!isDemoCustomer(c)&&c.status==="pending");
+    const pendingPurchases=purchases.filter(p=>p.status!=="synced");
+    const pendingSales=sales.filter(s=>s.status!=="synced");
+    const pendingExpenses=expenses.filter(e=>e.status!=="synced");
 
-    // 1. Catalogue first, so sale and purchase line items can safely reference products.
-    for(const p of products.filter(x=>!isDemoProduct(x))){
-      // Cashiers may only create a brand-new catalogue item. The database RPC
-      // rejects edits to existing items and forces the new item's stock to zero.
-      if(cashierMode()&&p.status!=="pending")continue;
-      await cloudRpc("sync_product",{p_business_id:cloud.businessId,p_branch_id:cloud.branchId,p_product:productCloudPayload(p,firstImport)});
-      if(cashierMode()||p.status==="pending"){p.status="synced";saveAll();}
+    // Upload only records created or changed in this live session. Never re-import a browser cache.
+    for(const p of pendingProducts){
+      await cloudRpc("sync_product",{p_business_id:cloud.businessId,p_branch_id:cloud.branchId,p_product:productCloudPayload(p)});
+      p.status="synced";
     }
-    // 2. Customer master records.
-    if(!cashierMode())for(const c of customers.filter(x=>!isDemoCustomer(x))){
+    if(!cashierMode())for(const c of pendingCustomers){
       await cloudRpc("sync_customer",{p_business_id:cloud.businessId,p_branch_id:cloud.branchId,p_customer:{id:String(c.id),name:c.name,phone:c.phone||null,email:c.email||null,visits:Number(c.visits)||0,totalSpent:Number(c.totalSpent)||0}});
+      c.status="synced";
     }
-    // 3. Replay unsynced purchases and sales in time order. First import uses current stock snapshots.
     const work=[
-      ...purchases.filter(p=>p.status!=="synced").map(p=>({type:"purchase",record:p,when:p.createdAt||((p.date||"2000-01-01")+"T12:00:00")})),
-      ...sales.filter(s=>s.status!=="synced").map(s=>({type:"sale",record:s,when:s.createdAt||"2000-01-01T12:00:00"}))
+      ...pendingPurchases.map(p=>({type:"purchase",record:p,when:p.createdAt||((p.date||"2000-01-01")+"T12:00:00")})),
+      ...pendingSales.map(s=>({type:"sale",record:s,when:s.createdAt||"2000-01-01T12:00:00"}))
     ].sort((a,b)=>String(a.when).localeCompare(String(b.when)));
     for(const item of work){
       if(item.type==="purchase"){
-        await cloudRpc("sync_purchase",{p_business_id:cloud.businessId,p_branch_id:cloud.branchId,p_purchase:cloudPurchasePayload(item.record),p_adjust_stock:!firstImport});
-        item.record.status="synced";
+        await cloudRpc("sync_purchase",{p_business_id:cloud.businessId,p_branch_id:cloud.branchId,p_purchase:cloudPurchasePayload(item.record),p_adjust_stock:true});
       }else{
-        await cloudRpc("sync_sale",{p_business_id:cloud.businessId,p_branch_id:cloud.branchId,p_sale:cloudSalePayload(item.record),p_adjust_stock:!firstImport});
-        item.record.status="synced";
+        await cloudRpc("sync_sale",{p_business_id:cloud.businessId,p_branch_id:cloud.branchId,p_sale:cloudSalePayload(item.record),p_adjust_stock:true});
       }
-      saveAll();
+      item.record.status="synced";
     }
-    // 4. Expenses do not affect stock.
-    for(const e of expenses.filter(x=>x.status!=="synced")){
+    for(const e of pendingExpenses){
       await cloudRpc("sync_expense",{p_business_id:cloud.businessId,p_branch_id:cloud.branchId,p_expense:{id:String(e.id),date:e.date,category:e.category||"Other",description:e.description||null,reference:e.reference||null,amount:Number(e.amount)||0,created_at:e.createdAt||new Date((e.date||todayDateValue())+"T12:00:00").toISOString()}});
-      e.status="synced";saveAll();
+      e.status="synced";
     }
-    // 5. Apply product price edits and explicit inventory adjustments after transaction replay.
     if(!cashierMode())for(const p of products.filter(x=>!isDemoProduct(x))){
       if(p.cloudPriceDirty){await cloudRpc("set_product_prices",{p_business_id:cloud.businessId,p_branch_id:cloud.branchId,p_product_id:String(p.id),p_cost:Number(p.cost)||0,p_price:Number(p.price)||0});delete p.cloudPriceDirty;}
-      if(p.cloudStockDirty){
-        await cloudRpc("set_product_stock",{p_business_id:cloud.businessId,p_branch_id:cloud.branchId,p_product_id:String(p.id),p_stock:Number(p.stock)||0});
-        delete p.cloudStockDirty;
-      }
+      if(p.cloudStockDirty){await cloudRpc("set_product_stock",{p_business_id:cloud.businessId,p_branch_id:cloud.branchId,p_product_id:String(p.id),p_stock:Number(p.stock)||0});delete p.cloudStockDirty;}
     }
-    cloud.initialImportDone=true;localStorage.setItem(KEY.cloud,JSON.stringify(cloud));
-    // 6. Pull the authoritative branch snapshot so other devices appear here.
+
     const remote=await cloudRpc("get_dynamic_pos_data",{p_business_id:cloud.businessId,p_branch_id:cloud.branchId});
     applyVehicleSnapshot(remote);
-    const remoteProducts=remote.products||[],remoteCustomers=remote.customers||[],remoteSales=remote.sales||[],remotePurchases=remote.purchases||[],remoteExpenses=remote.expenses||[];
-    products=mergeRemoteRows(products.map(p=>({...p})),remoteProducts,p=>p.status!=="synced"&&!isDemoProduct(p)).filter(p=>!isDemoProduct(p));
-    customers=mergeRemoteRows(customers,remoteCustomers,c=>c.status!=="synced"&&!isDemoCustomer(c)).filter(c=>!isDemoCustomer(c));
-    sales=mergeRemoteRows(sales,remoteSales,s=>s.status!=="synced");
-    purchases=mergeRemoteRows(purchases,remotePurchases,p=>p.status!=="synced");
-    expenses=mergeRemoteRows(expenses,remoteExpenses,e=>e.status!=="synced");
-    cloudConnected=true;lastCloudSyncAt=Date.now();saveAll();renderAll();
-    setCloudMessage("Store information is up to date.");
-    cloudConnected=true;
-    if(!quiet)toast("Latest information is up to date.");
+    products=mergeRemoteRows(products,remote.products||[],p=>p.status==="pending").filter(p=>!isDemoProduct(p));
+    customers=mergeRemoteRows(customers,remote.customers||[],c=>c.status==="pending").filter(c=>!isDemoCustomer(c));
+    sales=mergeRemoteRows(sales,remote.sales||[],s=>s.status!=="synced");
+    purchases=mergeRemoteRows(purchases,remote.purchases||[],p=>p.status!=="synced");
+    expenses=mergeRemoteRows(expenses,remote.expenses||[],e=>e.status!=="synced");
+    cloudConnected=true;lastCloudSyncAt=Date.now();renderAll();
+    setCloudMessage("");
+    if(!quiet)toast("Latest cloud data is up to date.");
     return true;
   }catch(e){
     cloudConnected=false;setCloudMessage(e.message);
-    if(!quiet)toast("Unable to update the store. Please contact your administrator.");
+    if(!quiet)toast("Cloud update failed. Please keep this page open and retry.");
     return false;
   }finally{
     cloudSyncBusy=false;renderSettings();renderVehicles();
@@ -698,7 +714,7 @@ function exportProducts(){exportCSV("dynamic-pos-products.csv",[["Name","SKU","B
 function exportSales(){exportCSV("dynamic-pos-sales.csv",[["Receipt","Date","Subtotal","Discount","Total","Payment","Status"],...sales.map(s=>[s.receiptNo,s.createdAt,s.subtotal,s.discount,s.total,s.paymentMethod,s.status])])}
 function exportPurchases(){exportCSV("dynamic-pos-purchases.csv",[["Date","Supplier","Invoice","Items","Total Quantity","Bill Amount","Notes"],...purchases.map(p=>{const items=getPurchaseItems(p);return[p.date,p.supplier,p.invoiceNo,items.map(i=>`${i.productName||i.description||"Item"} x ${i.quantity??"-"} @ buy ${i.unitCost??"-"} / sell ${i.sellingPrice??"-"}`).join(" | "),items.reduce((n,i)=>n+(Number(i.quantity)||0),0),p.amount,p.notes]})])}
 function exportExpenses(){exportCSV("dynamic-pos-expenses.csv",[["Date","Category","Description","Reference","Amount"],...expenses.map(e=>[e.date,e.category,e.description,e.reference,e.amount])])}
-function exportBackup(){const blob=new Blob([JSON.stringify({products,sales,customers,purchases,expenses,settings,vehicleVisits:vehicleState.visits,exportedAt:new Date().toISOString()},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="dynamic-pos-backup.json";a.click();URL.revokeObjectURL(url)}
+window.addEventListener("beforeunload",e=>{if(pendingCloudCount()>0){e.preventDefault();e.returnValue="";}});
 function startCloudRefresh(){if(cloudRefreshTimer)clearInterval(cloudRefreshTimer);cloudRefreshTimer=setInterval(()=>{if(session?.access_token&&navigator.onLine&&document.visibilityState==="visible")syncCloudData({quiet:true});},10000);}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&session?.access_token&&navigator.onLine)syncCloudData({quiet:true});});
 window.addEventListener("focus",()=>{if(session?.access_token&&navigator.onLine)syncCloudData({quiet:true});});
@@ -812,7 +828,7 @@ async function completeVehicleSale(sale){
 async function bootDynamicPOS(){
   renderAll();
   if(!session?.access_token||!session?.user_id){showAuthGate("Please sign in to access your store.");return;}
-  if(!navigator.onLine){if(!cloud.role||cloud.userId!==session.user_id){showAuthGate("Please sign in to continue.");return;}hideAuthGate();setCloudMessage("Offline mode.");return;}
+  if(!navigator.onLine){showAuthGate("Internet connection required to access your cloud store.");cloudConnected=false;return;}
   try{
     if(session.expires_at<Date.now()+60000&&!await refreshCloudSession())throw new Error("Your login session expired. Please sign in again.");
     await ensureCloudStore();
