@@ -80,6 +80,12 @@
 @media(max-width:480px){.auth-card{padding:23px 19px;border-radius:16px}.auth-card h1{font-size:22px}}
 
 [hidden]{display:none!important}
+
+.field textarea{border:1px solid #e5e9f0;border-radius:7px;padding:10px;font-size:10px;outline:0;width:100%;background:#fff;resize:vertical;min-height:76px;color:#536077}
+.field textarea:focus{border-color:#9890e8;box-shadow:0 0 0 3px #776ed815}
+.repair-letter{background:#fff4e8!important;color:#bd812c!important}
+.repair-actions button{width:auto;min-width:46px;padding:0 7px;font-size:8px}
+.repair-cart-line{border-left:2px solid #e8c58d;padding-left:8px}.repair-sql-text{font-family:ui-monospace,monospace!important;font-size:8px!important;line-height:1.45;min-height:220px;white-space:pre;overflow:auto}
 </style>
 </head>
 <body>
@@ -184,7 +190,7 @@
 
 <section class="page" id="page-pos">
   <div class="pos-layout">
-    <div><div class="pos-toolbar"><div><div class="eyebrow">CHECKOUT WORKSPACE</div><h2>Find products</h2></div><span class="muted" style="font-size:9px">▥ Scan or search</span></div>
+    <div><div class="pos-toolbar"><div><div class="eyebrow">CHECKOUT WORKSPACE</div><h2>Find products</h2></div><button class="btn ghost small" type="button" id="addRepairBtn">＋ Add repair</button></div>
       <div class="searchbox"><span>⌕</span><input id="posSearch" placeholder="Search product, SKU or barcode…" autocomplete="off"><kbd style="font-size:8px;color:#a1a9b7">SCAN</kbd></div>
       <div class="categories" id="categories"></div><div class="product-grid" id="posProducts"></div>
     </div>
@@ -192,7 +198,7 @@
       <div class="cart-head"><div><h3>Current order</h3><small id="cartCount">0 items in cart</small></div><button class="link-btn" id="clearCart">Clear</button></div>
       <div class="cart-items" id="cartItems"><div class="cart-empty"><div class="empty-ico">🛒</div><b>Your cart is empty</b><small>Select products to start a sale.</small></div></div>
       <div class="cart-summary"><div class="summary-row"><span>Subtotal</span><b id="cartSubtotal">LKR 0</b></div><div class="summary-row"><span>Discount</span><b id="cartDiscount">LKR 0</b></div><div class="summary-row total"><span>Total</span><strong id="cartTotal">LKR 0</strong></div></div>
-      <div class="cart-bottom"><label>PAYMENT METHOD</label><select id="paymentMethod"><option>Cash</option><option>Card</option><option>Bank transfer</option><option>Other</option></select><button class="btn primary checkout" id="checkoutBtn" disabled><span>Bill vehicle</span><strong id="checkoutTotal">LKR 0</strong> →</button><div class="offline-hint">◉ Online vehicle billing required</div></div>
+      <div class="cart-bottom"><label>PAYMENT METHOD</label><select id="paymentMethod"><option>Cash</option><option>Card</option><option>Bank transfer</option><option>Other</option></select><button class="btn primary checkout" id="checkoutBtn" disabled><span>Bill registered vehicle</span><strong id="checkoutTotal">LKR 0</strong> →</button><div class="offline-hint">◉ Online vehicle billing required</div></div>
     </aside>
   </div>
 </section>
@@ -246,7 +252,213 @@
   <div class="page-head"><div><div class="eyebrow">WORKSPACE CONFIGURATION</div><h2>Settings</h2><p>Manage your store preferences.</p></div></div>
   <div class="settings-grid">
     <div class="card settings-card"><h3>Store profile</h3><p>Business name and branch information shown in your workspace.</p><div class="field"><label>Store name</label><input id="settingStore" value="My Store"></div><div class="field"><label>Branch name</label><input id="settingBranch" value="Main Branch"></div><div class="field"><label>Currency</label><select id="settingCurrency"><option value="LKR">Sri Lankan Rupee (LKR)</option><option value="USD">US Dollar (USD)</option><option value="INR">Indian Rupee (INR)</option></select></div><button class="btn primary" id="saveStore">Save store profile</button></div>
-    <div id="adminCloudSettings" hidden aria-hidden="true" style="display:none!important">
+    <div class="card settings-card" id="repairBillingDatabaseCard"><h3>Repair billing database update</h3><p>One-time Supabase update required for cloud repair bills. This keeps registered-vehicle checks and prevents repair lines from changing stock. Existing records are not deleted.</p><div class="toolbar"><button class="btn primary" type="button" id="copyRepairSql">Copy repair billing SQL</button></div><div class="field"><label for="repairSqlText">SQL migration (copy if the button is unavailable)</label><textarea id="repairSqlText" class="repair-sql-text" rows="10" readonly spellcheck="false">-- Dynamic POS: Repair Service Billing migration
+-- Run this once in Supabase SQL Editor after vehicle billing has been enabled.
+-- Keeps registered-vehicle validation, cashier permissions and product stock checks.
+-- A repair line is identified only by the reserved SKU REPAIR-SERVICE.
+-- Repair lines require a registered vehicle, have quantity 1 and never change stock.
+begin;
+
+create or replace function public.sync_sale(
+  p_business_id uuid,
+  p_branch_id uuid,
+  p_sale jsonb,
+  p_adjust_stock boolean default true
+)
+returns jsonb
+language plpgsql security definer
+set search_path = public, auth, pg_temp
+as $$
+declare
+  v_id text := p_sale->>'id';
+  v_item jsonb;
+  v_product_id text;
+  v_qty numeric;
+  v_stock numeric;
+  v_rows integer;
+  v_cashier boolean := exists(
+    select 1 from public.memberships m
+    where m.business_id=p_business_id and m.branch_id=p_branch_id
+      and m.user_id=auth.uid() and m.role='cashier'
+  );
+  v_mode boolean;
+  v_visit_id uuid := nullif(p_sale->>'vehicle_visit_id','')::uuid;
+  v_visit public.vehicle_visits;
+  v_existing public.sales;
+  v_is_repair boolean;
+begin
+  if not public.has_branch_access(p_business_id,p_branch_id) then
+    raise exception 'Access denied.';
+  end if;
+
+  if v_cashier then
+    p_adjust_stock := true;
+    if jsonb_typeof(p_sale->'items') is distinct from 'array' then
+      raise exception 'Sale items required.';
+    end if;
+    if jsonb_array_length(p_sale->'items')=0 then
+      raise exception 'Sale items required.';
+    end if;
+  end if;
+
+  if v_id is null or trim(v_id)='' then
+    raise exception 'Sale ID is required.';
+  end if;
+
+  perform pg_advisory_xact_lock(hashtextextended(v_id,0));
+  select * into v_existing from public.sales where id=v_id;
+  if found then
+    if v_existing.business_id&lt;>p_business_id
+       or v_existing.branch_id&lt;>p_branch_id
+       or v_existing.vehicle_visit_id is distinct from v_visit_id then
+      raise exception 'Sale ID conflict.';
+    end if;
+    return jsonb_build_object('ok',true,'already_saved',true);
+  end if;
+
+  select b.vehicle_mode into v_mode
+  from public.branches b
+  where b.id=p_branch_id and b.business_id=p_business_id
+  for share;
+  if not found then raise exception 'Branch not found.'; end if;
+
+  -- Every bill in this POS must belong to a currently registered vehicle.
+  if not coalesce(v_mode,false) then
+    raise exception 'Registered-vehicle billing is required for this branch. Enable Vehicle Mode first.';
+  end if;
+  if v_visit_id is null then
+    raise exception 'Select a registered vehicle before billing.';
+  end if;
+
+  select * into v_visit
+  from public.vehicle_visits vv
+  where vv.id=v_visit_id
+    and vv.business_id=p_business_id
+    and vv.branch_id=p_branch_id
+  for update;
+  if not found or v_visit.billed_at is not null then
+    raise exception 'Vehicle is not available for billing.';
+  end if;
+  -- Vehicle-mode bills always reduce stock for real products, regardless of client input.
+  p_adjust_stock := true;
+
+  if jsonb_typeof(p_sale->'items') is distinct from 'array'
+     or jsonb_array_length(coalesce(p_sale->'items','[]'::jsonb))=0 then
+    raise exception 'Sale items required.';
+  end if;
+  if coalesce((p_sale->>'total')::numeric,-1)&lt;0 then
+    raise exception 'Invalid bill amount.';
+  end if;
+
+  insert into public.sales(
+    id,business_id,branch_id,receipt_no,created_at,subtotal,discount,tax,total,
+    payment_method,cashier_name,customer_id,created_by,vehicle_visit_id
+  ) values (
+    v_id,p_business_id,p_branch_id,coalesce(p_sale->>'receipt_no',v_id),
+    now(),
+    coalesce((p_sale->>'subtotal')::numeric,0),
+    coalesce((p_sale->>'discount')::numeric,0),
+    coalesce((p_sale->>'tax')::numeric,0),
+    coalesce((p_sale->>'total')::numeric,0),
+    coalesce(p_sale->>'payment_method','Cash'),
+    case when v_cashier
+      then coalesce((select email from auth.users where id=auth.uid()),'Cashier')
+      else p_sale->>'cashier_name' end,
+    null,auth.uid(),v_visit_id
+  ) on conflict(id) do nothing;
+
+  get diagnostics v_rows = row_count;
+  if v_rows=0 then
+    return jsonb_build_object('ok',true,'already_saved',true);
+  end if;
+
+  for v_item in
+    select value from jsonb_array_elements(coalesce(p_sale->'items','[]'::jsonb))
+  loop
+    v_product_id := nullif(v_item->>'product_id','');
+    v_is_repair := v_product_id is null
+      and upper(coalesce(v_item->>'sku',''))='REPAIR-SERVICE';
+    v_qty := greatest(coalesce((v_item->>'quantity')::numeric,0),0);
+
+    if v_qty&lt;=0 then
+      raise exception 'Sale item quantity must be greater than zero.';
+    end if;
+
+    if upper(coalesce(v_item->>'sku',''))='REPAIR-SERVICE'
+       and v_product_id is not null then
+      raise exception 'Repair service must not be linked to a stock product.';
+    end if;
+
+    if v_is_repair then
+      if trim(coalesce(v_item->>'product_name',''))='' then
+        raise exception 'Repair description is required.';
+      end if;
+      if v_qty&lt;>1 then
+        raise exception 'Repair service quantity must be one.';
+      end if;
+      if coalesce((v_item->>'unit_price')::numeric,0)&lt;=0 then
+        raise exception 'Repair amount must be greater than zero.';
+      end if;
+    elsif v_product_id is null then
+      raise exception 'Select an existing product or add a valid repair service.';
+    end if;
+
+    insert into public.sale_items(
+      sale_id,product_id,product_name,sku,quantity,unit_price,cost_price,line_total
+    ) values (
+      v_id,v_product_id,coalesce(v_item->>'product_name','Item'),
+      case when v_is_repair then 'REPAIR-SERVICE' else v_item->>'sku' end,
+      v_qty,
+      coalesce((v_item->>'unit_price')::numeric,0),
+      case when v_is_repair then 0 else coalesce((v_item->>'cost_price')::numeric,0) end,
+      case when v_is_repair then coalesce((v_item->>'unit_price')::numeric,0)
+           else coalesce((v_item->>'line_total')::numeric,0) end
+    );
+
+    -- Repair lines have NULL product_id, so they are deliberately excluded
+    -- from stock lookup and stock deduction. Normal product lines still deduct stock.
+    if p_adjust_stock and v_product_id is not null then
+      select p.stock into v_stock
+      from public.products p
+      where p.id=v_product_id
+        and p.business_id=p_business_id
+        and p.branch_id=p_branch_id
+      for update;
+
+      if not found then
+        raise exception 'Product not found in this branch.';
+      end if;
+      if v_stock&lt;v_qty then
+        raise exception 'Not enough cloud stock for %.',
+          coalesce(v_item->>'product_name','item');
+      end if;
+      update public.products
+      set stock=stock-v_qty,updated_at=now()
+      where id=v_product_id
+        and business_id=p_business_id
+        and branch_id=p_branch_id;
+    end if;
+  end loop;
+
+  update public.vehicle_visits
+  set billed_at=now()
+  where id=v_visit_id and billed_at is null;
+
+  if not found then
+    raise exception 'Vehicle is no longer available for billing.';
+  end if;
+
+  return jsonb_build_object('ok',true,'already_saved',false);
+end;
+$$;
+
+revoke all on function public.sync_sale(uuid,uuid,jsonb,boolean) from public, anon;
+grant execute on function public.sync_sale(uuid,uuid,jsonb,boolean) to authenticated;
+
+commit;
+notify pgrst, 'reload schema';
+</textarea></div><p class="muted">After copying, open Supabase → SQL Editor, paste the SQL, and press Run once.</p></div>
+<div id="adminCloudSettings" hidden aria-hidden="true" style="display:none!important">
       <input id="cloudUrl" value=""><input id="cloudKey" value="">
       <button id="saveCloud" type="button"></button><button id="testCloud" type="button"></button>
       <b id="businessId"></b><b id="branchId"></b><b id="cloudStatus"></b>
@@ -272,6 +484,13 @@
 <div class="modal-backdrop" id="customerModal"><div class="modal"><div class="modal-head"><div><h3>Add customer</h3><p>Save customer details to your store.</p></div><button class="close" onclick="closeModal('customerModal')">✕</button></div><div class="field"><label>Customer name *</label><input id="cName" placeholder="Customer name"></div><div class="field"><label>Phone number</label><input id="cPhone" placeholder="07X XXX XXXX"></div><div class="field"><label>Email</label><input id="cEmail" type="email" placeholder="customer@example.com"></div><div class="modal-actions"><button class="btn ghost" onclick="closeModal('customerModal')">Cancel</button><button class="btn primary" id="saveCustomer">Save customer</button></div></div></div>
 
 <div class="modal-backdrop" id="checkoutModal"><div class="modal"><div class="modal-head"><div><h3>Complete sale</h3><p>Confirm payment to finish this transaction.</p></div><button class="close" onclick="closeModal('checkoutModal')">✕</button></div><div class="checkout-total"><small>TOTAL TO COLLECT</small><strong id="checkoutGrand">LKR 0</strong></div><div class="field"><label>Discount amount</label><input id="discountInput" type="number" min="0" step=".01" value="0"></div><div class="field"><label>Vehicle number (required)</label><select id="saleCustomer" required><option value="">Select a registered vehicle</option></select></div><div class="field"><label>Cash received (cash payments)</label><input id="cashReceived" type="number" min="0" step=".01" placeholder="Enter amount received"></div><div class="setting-row"><span>Change due</span><b id="changeDue">LKR 0</b></div><div class="callout"><span>◉</span><div>Only a registered vehicle can be billed. The vehicle leaves the available list after payment is confirmed.</div></div><div class="modal-actions"><button class="btn ghost" onclick="closeModal('checkoutModal')">Back</button><button class="btn primary" id="confirmSale">✓ Confirm payment</button></div></div></div>
+
+
+<div class="modal-backdrop" id="repairModal"><div class="modal"><div class="modal-head"><div><h3 id="repairModalTitle">Add repair / service</h3><p>Enter the work description and charge for this vehicle.</p></div><button class="close" type="button" onclick="closeModal('repairModal')">✕</button></div>
+  <div class="field"><label for="repairDescription">Repair / service description *</label><textarea id="repairDescription" rows="3" maxlength="500" placeholder="e.g. Brake repair, oil service, wiring repair"></textarea></div>
+  <div class="field"><label for="repairAmount">Repair amount (LKR) *</label><input id="repairAmount" type="number" min="0.01" step=".01" placeholder="Enter amount"></div>
+  <div class="callout"><span>ℹ</span><div>This is a service line, not a product. No product needs to be created and no stock will be deducted. A registered vehicle is required to complete the bill.</div></div>
+  <div class="modal-actions"><button class="btn ghost" type="button" onclick="closeModal('repairModal')">Cancel</button><button class="btn primary" type="button" id="saveRepairLine">Add repair to bill</button></div></div></div>
 
 <div class="modal-backdrop" id="purchaseModal"><div class="modal large purchase-modal"><div class="modal-head"><div><h3>Add purchase bill</h3><p>Search items by name, code or barcode. Add missing items, then enter quantity, purchase cost and selling price.</p></div><button class="close" onclick="closeModal('purchaseModal')">✕</button></div>
   <div class="form-grid"><div class="field"><label>Purchase date *</label><input id="purchaseDate" type="date"></div><div class="field"><label>Supplier *</label><input id="purchaseSupplier" placeholder="Supplier name"></div><div class="field span2"><label>Invoice / Bill number</label><input id="purchaseInvoice" placeholder="Supplier invoice number"></div></div>
@@ -343,7 +562,7 @@ let activeDataScope=session?.user_id||"cloud";
 let products=[],sales=[],customers=[],purchases=[],expenses=[];
 let settings={store:"My Store",branch:"Main Branch",currency:"LKR"};
 let cloud={url:DEFAULT_SUPABASE_URL,key:DEFAULT_SUPABASE_KEY,businessId:"",branchId:"",userId:"",role:"",initialImportDone:false};
-let cart=[],activeCategory="All",editingProductId=null,lastReceipt=null,cloudSyncBusy=false,cloudConnected=false,cloudRefreshTimer=null,lastCloudSyncAt=0;
+let cart=[],activeCategory="All",editingProductId=null,repairEditingIndex=null,lastReceipt=null,cloudSyncBusy=false,cloudConnected=false,cloudRefreshTimer=null,lastCloudSyncAt=0;
 let vehicleState={supported:false,enabled:false,visits:[],scope:""},vehicleActionBusy=false,vehicleAttempt=null;
 function saveAll(){/* No business records are written to browser storage. Supabase is the sole data store. */}
 function switchDataScope(userId){
@@ -383,14 +602,20 @@ document.getElementById("posSearch").addEventListener("input",renderPOS);
 document.getElementById("posSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){const q=e.target.value.trim().toLowerCase();const match=products.find(p=>p.active&&(p.barcode||"").toLowerCase()===q||p.sku.toLowerCase()===q);if(match){addToCart(match);e.target.value="";renderPOS()}}});
 function addToCart(pid){const p=products.find(x=>x.id===pid);if(!p||p.stock<=0)return toast("This product is out of stock.");const line=cart.find(x=>x.productId===pid);if(line){if(line.quantity>=p.stock)return toast("Not enough stock available.");line.quantity++}else cart.push({productId:pid,quantity:1});renderCart()}
 function changeQty(pid,n){const line=cart.find(x=>x.productId===pid),p=products.find(x=>x.id===pid);if(!line||!p)return;line.quantity=Math.max(0,Math.min(p.stock,line.quantity+n));cart=cart.filter(x=>x.quantity>0);renderCart()}
-function cartTotals(){const subtotal=cart.reduce((a,l)=>a+products.find(p=>p.id===l.productId).price*l.quantity,0);const discount=Math.max(0,Math.min(subtotal,Number(document.getElementById("discountInput")?.value)||0));return{subtotal,discount,total:subtotal-discount}}
-function renderCart(){const count=cart.reduce((a,l)=>a+l.quantity,0),{subtotal,discount,total}=cartTotals();document.getElementById("cartCount").textContent=count+" item"+(count===1?"":"s")+" in cart";document.getElementById("cartItems").innerHTML=cart.length?cart.map(l=>{const p=products.find(x=>x.id===l.productId);return `<div class="cart-line"><div class="cart-letter">${esc(p.name[0])}</div><div class="cart-main"><b>${esc(p.name)}</b><small>${money(p.price)} / ${esc(p.unit)}</small><div class="qty"><button onclick="changeQty('${p.id}',-1)">−</button><strong>${l.quantity}</strong><button onclick="changeQty('${p.id}',1)">＋</button></div></div><span class="line-total">${money(p.price*l.quantity)}</span></div>`}).join(""):`<div class="cart-empty"><div class="empty-ico">🛒</div><b>Your cart is empty</b><small>Select products to start a sale.</small></div>`;document.getElementById("cartSubtotal").textContent=money(subtotal);document.getElementById("cartDiscount").textContent=money(discount);document.getElementById("cartTotal").textContent=money(total);document.getElementById("checkoutTotal").textContent=money(total);document.getElementById("checkoutBtn").disabled=!cart.length||!vehicleReady()||!activeVehicles().length||vehicleActionBusy}
+function cartTotals(){const subtotal=cart.reduce((sum,l)=>{if(l.lineType==="repair")return sum+(Number(l.unitPrice)||0);const p=products.find(x=>x.id===l.productId);return sum+(p?(Number(p.price)||0)*(Number(l.quantity)||0):0)},0);const discount=Math.max(0,Math.min(subtotal,Number(document.getElementById("discountInput")?.value)||0));return{subtotal,discount,total:subtotal-discount}}
+function renderCart(){const count=cart.reduce((sum,l)=>sum+(l.lineType==="repair"?1:(Number(l.quantity)||0)),0),{subtotal,discount,total}=cartTotals();document.getElementById("cartCount").textContent=count+" item"+(count===1?"":"s")+" in cart";const rows=cart.map((l,index)=>{if(l.lineType==="repair")return `<div class="cart-line repair-cart-line"><div class="cart-letter repair-letter">R</div><div class="cart-main"><b>Repair / Service</b><small>${esc(l.description||"Repair")}</small><div class="qty repair-actions"><button type="button" onclick="editRepairLine(${index})">Edit</button><button type="button" onclick="removeCartLine(${index})">Remove</button></div></div><span class="line-total">${money(l.unitPrice)}</span></div>`;const p=products.find(x=>x.id===l.productId);if(!p)return "";return `<div class="cart-line"><div class="cart-letter">${esc(p.name[0])}</div><div class="cart-main"><b>${esc(p.name)}</b><small>${money(p.price)} / ${esc(p.unit)}</small><div class="qty"><button onclick="changeQty('${p.id}',-1)">−</button><strong>${l.quantity}</strong><button onclick="changeQty('${p.id}',1)">＋</button></div></div><span class="line-total">${money(p.price*l.quantity)}</span></div>`}).join("");document.getElementById("cartItems").innerHTML=cart.length?rows:`<div class="cart-empty"><div class="empty-ico">🛒</div><b>Your cart is empty</b><small>Select products or add a repair service.</small></div>`;document.getElementById("cartSubtotal").textContent=money(subtotal);document.getElementById("cartDiscount").textContent=money(discount);document.getElementById("cartTotal").textContent=money(total);document.getElementById("checkoutTotal").textContent=money(total);document.getElementById("checkoutBtn").disabled=!cart.length||!vehicleReady()||!activeVehicles().length||vehicleActionBusy}
+function openRepairModal(index=null){if(!requireCloudWrite())return;if(!vehicleReady()||!activeVehicles().length)return toast("Register a vehicle before adding a repair bill.");repairEditingIndex=Number.isInteger(index)?index:null;const line=repairEditingIndex===null?null:cart[repairEditingIndex];document.getElementById("repairModalTitle").textContent=line?"Edit repair / service":"Add repair / service";document.getElementById("repairDescription").value=line?.description||"";document.getElementById("repairAmount").value=line?.unitPrice??"";document.getElementById("saveRepairLine").textContent=line?"Update repair":"Add repair to bill";openModal("repairModal")}
+function editRepairLine(index){if(cart[index]?.lineType!=="repair")return;openRepairModal(index)}
+function removeCartLine(index){if(!Number.isInteger(index)||index<0||index>=cart.length)return;cart.splice(index,1);renderCart()}
+document.getElementById("addRepairBtn").onclick=()=>openRepairModal();
+document.getElementById("copyRepairSql").onclick=async()=>{const el=document.getElementById("repairSqlText");try{await navigator.clipboard.writeText(el.value);toast("Repair billing SQL copied. Paste it into Supabase SQL Editor and run it once.");}catch(_){el.focus();el.select();toast("Select and copy the SQL, then run it once in Supabase SQL Editor.");}};
+document.getElementById("saveRepairLine").onclick=()=>{if(!requireCloudWrite())return;if(!vehicleReady()||!activeVehicles().length)return toast("Register a vehicle before adding a repair bill.");const description=document.getElementById("repairDescription").value.trim(),amount=Number(document.getElementById("repairAmount").value)||0;if(!description)return toast("Enter the repair or service description.");if(!Number.isFinite(amount)||amount<=0)return toast("Enter a repair amount greater than zero.");const line={lineType:"repair",productId:null,description,productName:"Repair: "+description,sku:"REPAIR-SERVICE",quantity:1,unitPrice:Number(amount.toFixed(2)),costPrice:0,lineTotal:Number(amount.toFixed(2))};if(repairEditingIndex===null)cart.push(line);else if(cart[repairEditingIndex]?.lineType==="repair")cart[repairEditingIndex]=line;else return toast("This repair line is no longer available.");repairEditingIndex=null;closeModal("repairModal");renderCart();toast("Repair added to the vehicle bill.")}
 document.getElementById("clearCart").onclick=()=>{cart=[];renderCart()};
 document.getElementById("checkoutBtn").onclick=()=>{if(!cart.length||!vehicleReady()||vehicleActionBusy)return toast("Register a vehicle before billing.");if(!activeVehicles().length)return toast("Register a vehicle first.");document.getElementById("discountInput").value=0;document.getElementById("cashReceived").value="";populateSaleParty();document.getElementById("checkoutGrand").textContent=money(cartTotals().total);document.getElementById("changeDue").textContent=money(0);openModal("checkoutModal")};
 document.getElementById("discountInput").addEventListener("input",()=>{const t=cartTotals();document.getElementById("checkoutGrand").textContent=money(t.total);document.getElementById("changeDue").textContent=money(Math.max(0,(Number(document.getElementById("cashReceived").value)||0)-t.total))});
 document.getElementById("cashReceived").addEventListener("input",()=>{document.getElementById("changeDue").textContent=money(Math.max(0,(Number(document.getElementById("cashReceived").value)||0)-cartTotals().total))});
 document.getElementById("confirmSale").onclick=completeSale;
-async function completeSale(){if(!cart.length||vehicleActionBusy)return;if(!vehicleReady())return toast("Vehicle billing is temporarily unavailable. Please try again later.");const visit=activeVehicles().find(v=>v.id===document.getElementById("saleCustomer").value);if(!visit)return toast("Select a registered, available vehicle.");const {subtotal,discount,total}=cartTotals(),method=document.getElementById("paymentMethod").value,cash=Number(document.getElementById("cashReceived").value)||0;if(method==="Cash"&&cash>0&&cash<total)return toast("Cash received is less than the total.");for(const l of cart){const p=products.find(x=>x.id===l.productId);if(!p||p.stock<l.quantity)return toast("Stock changed. Please review the cart.")}const now=new Date(),saleId=id(),sale={id:saleId,receiptNo:"DP-"+now.getFullYear()+String(now.getMonth()+1).padStart(2,"0")+String(now.getDate()).padStart(2,"0")+"-"+saleId.slice(0,6).toUpperCase(),createdAt:now.toISOString(),items:cart.map(l=>{const p=products.find(x=>x.id===l.productId);return{productId:p.id,productName:p.name,sku:p.sku,quantity:l.quantity,unitPrice:p.price,costPrice:p.cost,lineTotal:p.price*l.quantity}}),subtotal,discount,tax:0,total,paymentMethod:method,cashReceived:cash,changeDue:Math.max(0,cash-total),customerId:null,vehicleVisitId:visit.id,vehicleNumber:visit.number,cashier:session?.email||"Store user",status:"pending"};return completeVehicleSale(sale)}
+async function completeSale(){if(!cart.length||vehicleActionBusy)return;if(!vehicleReady())return toast("Vehicle billing is temporarily unavailable. Please try again later.");const visit=activeVehicles().find(v=>v.id===document.getElementById("saleCustomer").value);if(!visit)return toast("Select a registered, available vehicle.");const {subtotal,discount,total}=cartTotals(),method=document.getElementById("paymentMethod").value,cash=Number(document.getElementById("cashReceived").value)||0;if(method==="Cash"&&cash>0&&cash<total)return toast("Cash received is less than the total.");for(const l of cart){if(l.lineType==="repair"){if(!String(l.description||"").trim()||!(Number(l.unitPrice)>0))return toast("Check the repair description and amount.");continue;}const p=products.find(x=>x.id===l.productId);if(!p||p.stock<l.quantity)return toast("Stock changed. Please review the cart.")}const now=new Date(),saleId=id(),items=cart.map(l=>{if(l.lineType==="repair"){const amount=Number(l.unitPrice)||0;return{lineType:"repair",productId:null,productName:"Repair: "+l.description,description:l.description,sku:"REPAIR-SERVICE",quantity:1,unitPrice:amount,costPrice:0,lineTotal:amount}}const p=products.find(x=>x.id===l.productId);return{productId:p.id,productName:p.name,sku:p.sku,quantity:l.quantity,unitPrice:p.price,costPrice:p.cost,lineTotal:p.price*l.quantity}}),sale={id:saleId,receiptNo:"DP-"+now.getFullYear()+String(now.getMonth()+1).padStart(2,"0")+String(now.getDate()).padStart(2,"0")+"-"+saleId.slice(0,6).toUpperCase(),createdAt:now.toISOString(),items,subtotal,discount,tax:0,total,paymentMethod:method,cashReceived:cash,changeDue:Math.max(0,cash-total),customerId:null,vehicleVisitId:visit.id,vehicleNumber:visit.number,cashier:session?.email||"Store user",status:"pending"};return completeVehicleSale(sale)}
 function renderProducts(){const q=(document.getElementById("productSearch")?.value||"").toLowerCase();const rows=products.filter(p=>[p.name,p.sku,p.barcode].some(x=>(x||"").toLowerCase().includes(q)));document.getElementById("productCount").textContent=products.length+" products";document.getElementById("productsTable").innerHTML=rows.length?`<table><thead><tr><th>PRODUCT</th><th>SKU / BARCODE</th><th>CATEGORY</th><th>SELLING PRICE</th><th>STOCK</th><th>ACTION</th></tr></thead><tbody>${rows.map(p=>`<tr><td><div class="table-product"><span class="letter">${esc(p.name[0])}</span><b>${esc(p.name)}</b></div></td><td><span class="mono">${esc(p.sku)}</span><br><small class="muted">${esc(p.barcode||"—")}</small></td><td>${esc(p.category)}</td><td><b>${money(p.price)}</b></td><td>${p.stock} ${esc(p.unit)}</td><td>${canManage()?`<button class="btn ghost small" onclick="editProduct('${p.id}')">Edit</button>`:`<span class="badge">View only</span>`}</td></tr>`).join("")}</tbody></table>`:emptyTable("No products found","Add a product to your catalogue.") }
 document.getElementById("productSearch").addEventListener("input",renderProducts);
 function openProductModal(pid=null){if(!requireCloudWrite())return;if(!canCreateProduct())return toast("Product creation is not available for this account.");if(pid&&!canManage())return toast("Cashier accounts can add new products but cannot edit existing products.");editingProductId=pid;const p=pid?products.find(x=>x.id===pid):null,cashier=cashierMode();document.getElementById("productModalTitle").textContent=p?"Edit product":"Add product";document.getElementById("productModalHint").textContent=cashier?"Cashier can add a new catalogue item. Opening stock is set to zero; record stock through a purchase bill.":"Add or update a product in your store catalogue.";document.getElementById("pStockLabel").textContent=cashier?"Opening stock (Cashier: fixed at zero)":"Opening stock";for(const [idv,val] of Object.entries({pName:p?.name||"",pSku:p?.sku||"",pBarcode:p?.barcode||"",pCategory:p?.category||"Grocery",pUnit:p?.unit||"unit",pPrice:p?.price??"",pCost:p?.cost??"",pStock:cashier?0:(p?.stock??"")}))document.getElementById(idv).value=val;document.getElementById("pStock").disabled=cashier;openModal("productModal")}
@@ -398,7 +623,7 @@ function editProduct(pid){if(!canManage())return toast("Only Admin can edit an e
 document.getElementById("saveProduct").onclick=async()=>{if(!requireCloudWrite())return;if(!canCreateProduct())return toast("Product creation is not available for this account.");const cashier=cashierMode();if(cashier&&editingProductId)return toast("Cashier accounts can add new products only.");const name=document.getElementById("pName").value.trim(),sku=document.getElementById("pSku").value.trim(),price=Number(document.getElementById("pPrice").value);if(!name||!sku||price<=0)return toast("Enter product name, SKU and a valid price.");if(products.some(p=>String(p.sku||"").toLowerCase()===sku.toLowerCase()&&p.id!==editingProductId))return toast("That SKU already exists.");const old=products.find(p=>p.id===editingProductId),stock=cashier?0:Math.max(0,Number(document.getElementById("pStock").value)||0),cost=Math.max(0,Number(document.getElementById("pCost").value)||0);const product={id:old?.id||id(),name,sku,barcode:document.getElementById("pBarcode").value.trim(),category:document.getElementById("pCategory").value,unit:document.getElementById("pUnit").value,price,cost,stock,active:true,status:cashier?"pending":(old?.status||"pending"),cloudStockDirty:!cashier&&!!old&&(old.cloudStockDirty||Number(old.stock)!==stock),cloudPriceDirty:!cashier&&!!old&&(old.cloudPriceDirty||Number(old.price)!==price||Number(old.cost)!==cost)};if(old)products=products.map(p=>p.id===old.id?product:p);else products.push(product);saveAll();closeModal("productModal");renderAll();const ok=await syncCloudData({quiet:true});toast(ok?(old?"Product updated in the cloud.":"Product added to the cloud. Cashier-added products start with zero stock."):"Cloud save is pending. Keep this page open; automatic retry is enabled.");};
 function renderInventory(){const low=products.filter(p=>p.stock<=10);document.getElementById("invProducts").textContent=products.length;document.getElementById("invLow").textContent=low.length;document.getElementById("invUnits").textContent=products.reduce((a,p)=>a+p.stock,0).toLocaleString();document.getElementById("inventoryTable").innerHTML=products.length?`<table><thead><tr><th>PRODUCT</th><th>SKU</th><th>ON HAND</th><th>LEVEL</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>${products.map(p=>`<tr><td><div class="table-product"><span class="letter">${esc(p.name[0])}</span><b>${esc(p.name)}</b></div></td><td class="mono">${esc(p.sku)}</td><td><b>${p.stock}</b> ${esc(p.unit)}</td><td><div style="width:90px;height:5px;background:#eff1f6;border-radius:8px;overflow:hidden"><span style="display:block;height:100%;width:${Math.min(100,p.stock/60*100)}%;background:${p.stock<=10?"#dda24e":"#7b73dd"}"></span></div></td><td><span class="badge ${p.stock<=10?"warn":"ok"}">${p.stock<=10?"Low stock":"In stock"}</span></td><td><button class="btn ghost small" onclick="adjustStock('${p.id}')">Adjust</button></td></tr>`).join("")}</tbody></table>`:emptyTable("No inventory","Add products to start tracking stock.")}
 async function adjustStock(pid){if(!requireCloudWrite())return;if(!canManage())return toast("Manual stock adjustment is not permitted.");const p=products.find(x=>x.id===pid);const val=prompt("Enter the new stock quantity for "+p.name,p.stock);if(val===null)return;const n=Number(val);if(!Number.isFinite(n)||n<0)return toast("Enter a valid stock quantity.");p.stock=n;p.cloudStockDirty=true;saveAll();renderAll();const ok=await syncCloudData({quiet:true});toast(ok?"Stock updated in the cloud.":"Stock update is pending. Keep this page open; automatic retry is enabled.");}
-function tableSales(rows,actions=true){return `<table><thead><tr><th>RECEIPT</th><th>DATE</th><th>ITEMS</th><th>PAYMENT</th><th>AMOUNT</th>${actions?"<th></th>":""}</tr></thead><tbody>${rows.map(s=>`<tr><td><b style="color:#6c63d9">${esc(s.receiptNo)}</b></td><td>${new Date(s.createdAt).toLocaleDateString()}</td><td>${s.items.reduce((a,i)=>a+i.quantity,0)}</td><td>${esc(s.paymentMethod)}</td><td><b>${money(s.total)}</b></td>${actions?`<td><button class="btn ghost small" onclick="openSaleReceipt('${s.id}')">Receipt</button></td>`:""}</tr>`).join("")}</tbody></table>`}
+function tableSales(rows,actions=true){return `<table><thead><tr><th>RECEIPT</th><th>DATE</th><th>VEHICLE</th><th>ITEMS / SERVICE</th><th>PAYMENT</th><th>AMOUNT</th>${actions?"<th></th>":""}</tr></thead><tbody>${rows.map(s=>{const hasRepair=(s.items||[]).some(i=>i.lineType==="repair"||i.sku==="REPAIR-SERVICE"),productQty=(s.items||[]).filter(i=>i.lineType!=="repair"&&i.sku!=="REPAIR-SERVICE").reduce((a,i)=>a+(Number(i.quantity)||0),0),repairCount=(s.items||[]).filter(i=>i.lineType==="repair"||i.sku==="REPAIR-SERVICE").length,label=hasRepair?(productQty?productQty+" products + "+repairCount+" repair":"Repair / service"):(productQty+" products");return `<tr><td><b style="color:#6c63d9">${esc(s.receiptNo)}</b></td><td>${new Date(s.createdAt).toLocaleDateString()}</td><td><b>${esc(s.vehicleNumber||"—")}</b></td><td>${esc(label)}</td><td>${esc(s.paymentMethod)}</td><td><b>${money(s.total)}</b></td>${actions?`<td><button class="btn ghost small" onclick="openSaleReceipt('${s.id}')">Receipt</button></td>`:""}</tr>`}).join("")}</tbody></table>`}
 function getPurchaseItems(p){
   if(Array.isArray(p.items))return p.items;
   if(p.productId||p.productName)return [{productId:p.productId||null,productName:p.productName||"General purchase",sku:p.sku||"",quantity:p.quantity??null,unitCost:p.unitCost??null,lineTotal:Number(p.amount)||0}];
@@ -707,11 +932,11 @@ function updateNetwork(){const pill=document.getElementById("networkPill");pill.
 window.addEventListener("online",()=>{updateNetwork();if(session){startCloudRefresh();syncCloudData({quiet:true})}});window.addEventListener("offline",()=>{updateNetwork();setCloudMessage("Internet connection unavailable.");});
 function openModal(mid){document.getElementById(mid).classList.add("show")}function closeModal(mid){document.getElementById(mid).classList.remove("show")}
 function emptyTable(title,sub){return `<div class="empty-table"><b>${esc(title)}</b>${esc(sub)}</div>`}
-function showReceipt(s){const store=esc(settings.store),branch=esc(settings.branch);document.getElementById("receiptContent").innerHTML=`<div class="receipt-paper"><h2>${store}</h2><p>${branch}</p><p>SALES RECEIPT</p><hr><div class="receipt-line"><span>Receipt</span><span>${esc(s.receiptNo)}</span></div>${s.vehicleNumber?`<div class="receipt-line"><span>Vehicle</span><span>${esc(s.vehicleNumber)}</span></div>`:""}<div class="receipt-line"><span>Date</span><span>${new Date(s.createdAt).toLocaleString()}</span></div><div class="receipt-line"><span>Cashier</span><span>${esc(s.cashier)}</span></div><hr>${s.items.map(i=>`<div class="receipt-line"><span>${esc(i.productName)} × ${i.quantity}</span><span>${money(i.lineTotal)}</span></div>`).join("")}<hr><div class="receipt-line"><span>Subtotal</span><span>${money(s.subtotal)}</span></div><div class="receipt-line"><span>Discount</span><span>${money(s.discount)}</span></div><div class="receipt-line total"><span>TOTAL</span><span>${money(s.total)}</span></div><div class="receipt-line"><span>Payment</span><span>${esc(s.paymentMethod)}</span></div>${s.paymentMethod==="Cash"?`<div class="receipt-line"><span>Cash received</span><span>${money(s.cashReceived)}</span></div><div class="receipt-line"><span>Change</span><span>${money(s.changeDue)}</span></div>`:""}<hr><p>Thank you for shopping with us!</p></div>`;openModal("receiptModal")}
+function showReceipt(s){const store=esc(settings.store),branch=esc(settings.branch);document.getElementById("receiptContent").innerHTML=`<div class="receipt-paper"><h2>${store}</h2><p>${branch}</p><p>SALES RECEIPT</p><hr><div class="receipt-line"><span>Receipt</span><span>${esc(s.receiptNo)}</span></div>${s.vehicleNumber?`<div class="receipt-line"><span>Vehicle</span><span>${esc(s.vehicleNumber)}</span></div>`:""}<div class="receipt-line"><span>Date</span><span>${new Date(s.createdAt).toLocaleString()}</span></div><div class="receipt-line"><span>Cashier</span><span>${esc(s.cashier)}</span></div><hr>${s.items.map(i=>`<div class="receipt-line"><span>${esc(i.productName)}${i.lineType==="repair"||i.sku==="REPAIR-SERVICE"?"":" × "+i.quantity}</span><span>${money(i.lineTotal)}</span></div>`).join("")}<hr><div class="receipt-line"><span>Subtotal</span><span>${money(s.subtotal)}</span></div><div class="receipt-line"><span>Discount</span><span>${money(s.discount)}</span></div><div class="receipt-line total"><span>TOTAL</span><span>${money(s.total)}</span></div><div class="receipt-line"><span>Payment</span><span>${esc(s.paymentMethod)}</span></div>${s.paymentMethod==="Cash"?`<div class="receipt-line"><span>Cash received</span><span>${money(s.cashReceived)}</span></div><div class="receipt-line"><span>Change</span><span>${money(s.changeDue)}</span></div>`:""}<hr><p>Thank you for shopping with us!</p></div>`;openModal("receiptModal")}
 function openSaleReceipt(sid){const s=sales.find(x=>x.id===sid);if(s)showReceipt(s)}
 function exportCSV(filename,rows){const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url)}
 function exportProducts(){exportCSV("dynamic-pos-products.csv",[["Name","SKU","Barcode","Category","Price","Cost","Stock","Unit"],...products.map(p=>[p.name,p.sku,p.barcode,p.category,p.price,p.cost,p.stock,p.unit])])}
-function exportSales(){exportCSV("dynamic-pos-sales.csv",[["Receipt","Date","Subtotal","Discount","Total","Payment","Status"],...sales.map(s=>[s.receiptNo,s.createdAt,s.subtotal,s.discount,s.total,s.paymentMethod,s.status])])}
+function exportSales(){exportCSV("dynamic-pos-sales.csv",[["Receipt","Date","Vehicle","Items / Services","Subtotal","Discount","Total","Payment","Status"],...sales.map(s=>[s.receiptNo,s.createdAt,s.vehicleNumber||"",(s.items||[]).map(i=>i.productName||"Item").join(" | "),s.subtotal,s.discount,s.total,s.paymentMethod,s.status])])}
 function exportPurchases(){exportCSV("dynamic-pos-purchases.csv",[["Date","Supplier","Invoice","Items","Total Quantity","Bill Amount","Notes"],...purchases.map(p=>{const items=getPurchaseItems(p);return[p.date,p.supplier,p.invoiceNo,items.map(i=>`${i.productName||i.description||"Item"} x ${i.quantity??"-"} @ buy ${i.unitCost??"-"} / sell ${i.sellingPrice??"-"}`).join(" | "),items.reduce((n,i)=>n+(Number(i.quantity)||0),0),p.amount,p.notes]})])}
 function exportExpenses(){exportCSV("dynamic-pos-expenses.csv",[["Date","Category","Description","Reference","Amount"],...expenses.map(e=>[e.date,e.category,e.description,e.reference,e.amount])])}
 window.addEventListener("beforeunload",e=>{if(pendingCloudCount()>0){e.preventDefault();e.returnValue="";}});
@@ -738,6 +963,7 @@ function renderVehicleControls(){
   document.getElementById("vehicleSetupMessage").textContent=vehicleState.supported?"Vehicle billing is not active yet.":"Vehicle billing is currently unavailable. Please contact your administrator.";
   document.getElementById("vehicleNetworkHint").textContent=ready?"Arrival time is recorded automatically.":"Vehicle registration is temporarily unavailable.";
   document.getElementById("checkoutBtn").disabled=!cart.length||!ready||!activeVehicles().length||busy;
+  document.getElementById("addRepairBtn").disabled=!ready||!activeVehicles().length||busy;
   document.getElementById("confirmSale").disabled=!ready||busy;
 }
 function activeVehicleTable(rows,actions){
