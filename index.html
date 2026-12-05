@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<meta name="description" content="Dynamic POS — secure cloud point of sale for retail businesses">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dynamic POS">
+<title>Dynamic POS</title>
+<style>
+:root{--bg:#f4f6fb;--panel:#fff;--ink:#172033;--muted:#8b95a7;--line:#e8ecf3;--primary:#665ddd;--primary2:#8279eb;--nav:#111827;--green:#27966b;--red:#d76e73;--amber:#bd812c;--shadow:0 8px 26px rgba(29,40,67,.055)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+.app{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:250px;background:var(--nav);color:#d9dfeb;padding:22px 15px 16px;display:flex;flex-direction:column;z-index:30;transition:transform .22s}.brand{display:flex;align-items:center;gap:11px;padding:0 9px 24px}.brand-logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#9b91ff,#5d55cb);display:grid;place-items:center;color:#fff;font-size:22px;font-weight:900;box-shadow:0 8px 20px #6259d74a}.brand-name{font-size:18px;font-weight:850;letter-spacing:-.7px;color:#fff}.brand-name span{color:#aaa4ff}.brand-sub{font-size:8px;color:#7f8ca2;letter-spacing:1.5px;font-weight:800;margin-top:3px}
+.store-switch{display:flex;align-items:center;gap:10px;margin:0 3px 23px;padding:10px;border:1px solid #2b3547;background:#1a2536;border-radius:11px}.store-icon{width:34px;height:34px;border-radius:9px;background:#303c55;color:#bcb5ff;display:grid;place-items:center}.store-text{flex:1;min-width:0}.store-text b{display:block;font-size:11px;color:#fff}.store-text small{display:block;font-size:9px;color:#8d9ab0;margin-top:3px}.nav-label{font-size:9px;font-weight:850;letter-spacing:1.3px;color:#6e7b91;padding:0 12px 8px}.nav-group{margin-bottom:20px}.nav-btn{width:100%;border:0;background:transparent;color:#9ba8bc;display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:9px;text-align:left;font-size:12px;font-weight:650;margin:2px 0;transition:.16s}.nav-btn:hover{background:#1c293b;color:#fff}.nav-btn.active{background:linear-gradient(90deg,#39365f,#292b49);color:#c9c3ff;box-shadow:inset 2px 0 #958bff}.nav-ico{width:18px;text-align:center;font-size:16px}.nav-spacer{flex:1}.side-note{display:flex;gap:9px;align-items:center;padding:11px;background:#1a2931;border:1px solid #29413e;border-radius:10px;margin:0 3px 13px}.side-note .dot{width:8px;height:8px;border-radius:50%;background:#53c79a;box-shadow:0 0 0 4px #24483f}.side-note b{display:block;font-size:10px;color:#e4eee9}.side-note small{display:block;color:#849b92;font-size:8px;margin-top:3px}.profile{border-top:1px solid #2b3547;padding:14px 7px 0;display:flex;align-items:center;gap:9px}.avatar{width:32px;height:32px;border-radius:50%;background:#635bd0;color:#fff;display:grid;place-items:center;font-size:10px;font-weight:800}.profile-text{flex:1}.profile-text b{display:block;font-size:10px;color:#eef1f8}.profile-text small{display:block;color:#8290a5;font-size:9px;margin-top:3px}
+.main{margin-left:250px;min-height:100vh}.topbar{height:76px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:0 30px}.top-left{display:flex;align-items:center;gap:12px}.crumb{font-size:9px;color:#9aa4b4;margin-bottom:4px}.topbar h1{font-size:19px;letter-spacing:-.5px;margin:0;font-weight:850}.top-actions{display:flex;align-items:center;gap:10px}.pill{border-radius:30px;padding:7px 10px;font-size:9px;font-weight:800;display:flex;align-items:center;gap:6px}.pill.online{background:#eaf8f1;color:#25855f}.pill.offline{background:#fff4e3;color:#ad741f}.btn{border:0;border-radius:8px;padding:10px 13px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:10px;font-weight:750;transition:.15s}.btn.primary{background:var(--primary);color:white;box-shadow:0 5px 13px #665ddd30}.btn.primary:hover{background:#554cc8;transform:translateY(-1px)}.btn.ghost{background:#fff;border:1px solid var(--line);color:#59657a}.btn.danger{background:#fff0f0;color:#bd6268}.btn.small{padding:7px 9px;font-size:9px}.icon-btn{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:8px;color:#7f899a;display:grid;place-items:center}.hamburger{display:none}
+.content{padding:26px 30px 42px;max-width:1600px;margin:auto}.page{display:none}.page.active{display:block}.page-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:19px}.eyebrow{font-size:9px;font-weight:850;letter-spacing:1.4px;color:#8b83d9;margin-bottom:7px}.page-head h2{font-size:22px;letter-spacing:-.8px;margin:0;font-weight:850}.page-head p{font-size:10px;color:var(--muted);margin:6px 0 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-width:0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:17px}.stat{padding:16px 17px}.stat-top{display:flex;align-items:center;justify-content:space-between;color:#7e899b;font-size:10px;font-weight:650}.stat-icon{width:35px;height:35px;border-radius:10px;display:grid;place-items:center;font-size:17px}.violet{background:#f0edff;color:#756cdb}.blue{background:#eaf3ff;color:#5592d6}.green{background:#e9f8f1;color:#3d9e76}.amber{background:#fff4e3;color:#cb9137}.stat-value{font-size:23px;letter-spacing:-.8px;font-weight:850;margin:13px 0 7px}.stat-foot{font-size:9px;color:#929cad}.stat-foot em{font-style:normal;color:#3b9d74;font-weight:750}
+.grid-two{display:grid;grid-template-columns:1.45fr 1fr;gap:15px;margin-bottom:16px}.panel{padding:18px}.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:15px}.panel-head h3{font-size:13px;margin:0;font-weight:800}.panel-head p{font-size:9px;color:#9aa4b2;margin:5px 0 0}.chart-summary{font-size:21px;font-weight:850;letter-spacing:-.6px;margin:8px 0 12px}.chart-summary small{font-size:9px;color:#42a078;font-weight:650;margin-left:8px;letter-spacing:0}.chart{height:128px;display:flex;align-items:flex-end;gap:15px;padding:9px 10px 0;border-bottom:1px solid #edf0f5;background:repeating-linear-gradient(to bottom,transparent 0,transparent 30px,#f0f2f7 31px)}.bar-col{height:100%;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px}.bar{width:min(25px,70%);background:#c9c5f5;border-radius:5px 5px 0 0;min-height:3px}.bar.today{background:#7168dc}.bar-col span{font-size:8px;color:#9ba5b3}.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.quick{display:flex;align-items:center;gap:9px;padding:11px 9px;border:1px solid #edf0f5;background:#fff;border-radius:9px;text-align:left}.quick:hover{border-color:#c9c3f7;background:#faf9ff}.quick .qicon{width:31px;height:31px;border-radius:8px;background:#f0efff;color:#756cdb;display:grid;place-items:center}.quick b{display:block;font-size:10px;color:#39445a}.quick small{display:block;font-size:8px;color:#9ba4b2;margin-top:4px}.recent-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:15px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{background:#fafbfc;color:#9ba5b4;font-size:8px;letter-spacing:.8px;text-align:left;padding:11px 14px;border-top:1px solid #eff1f5;border-bottom:1px solid #edf0f5}td{font-size:9px;color:#687488;padding:12px 14px;border-bottom:1px solid #f0f2f6}tbody tr:last-child td{border-bottom:0}td b{color:#344057}.badge{display:inline-flex;padding:4px 7px;border-radius:20px;font-size:8px;font-weight:800}.badge.ok{background:#eaf8f1;color:#328e6c}.badge.warn{background:#fff4e3;color:#ad741f}.sync-row{display:flex;align-items:center;gap:10px;margin:20px 0 13px}.sync-row .status-dot{width:8px;height:8px;border-radius:50%;background:#e0a04a;box-shadow:0 0 0 4px #fff4e3}.sync-row b{display:block;font-size:10px}.sync-row small{display:block;color:#9aa4b2;font-size:8px;margin-top:3px}.progress{height:6px;border-radius:20px;background:#eff1f6;overflow:hidden}.progress span{display:block;height:100%;background:#8178e4;border-radius:20px}.muted{color:var(--muted)}
+.pos-layout{display:grid;grid-template-columns:minmax(0,1fr) 335px;gap:16px}.pos-toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.pos-toolbar h2{font-size:19px;margin:0}.searchbox{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:0 12px;height:43px;color:#9aa4b2}.searchbox:focus-within{border-color:#9a92ed;box-shadow:0 0 0 3px #776ed815}.searchbox input{border:0;outline:0;flex:1;min-width:0;font-size:10px}.categories{display:flex;gap:6px;overflow:auto;padding:12px 0}.categories button{border:1px solid #e6eaf1;background:#fff;color:#7f899a;border-radius:20px;padding:7px 12px;font-size:9px;white-space:nowrap}.categories button.active{background:var(--primary);border-color:var(--primary);color:#fff}.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.product-card{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px;text-align:left;transition:.15s;min-width:0}.product-card:hover{border-color:#c6c0f5;transform:translateY(-2px);box-shadow:0 8px 18px #302a6d0c}.product-visual{height:78px;border-radius:7px;display:grid;place-items:center;position:relative;font-size:25px;font-weight:850;color:#756cdb;background:linear-gradient(135deg,#f1efff,#e9e7fc)}.product-visual.dairy{background:linear-gradient(135deg,#eaf5ff,#dcecff);color:#5b98d7}.product-visual.beverages{background:linear-gradient(135deg,#fff4e8,#ffe9d1);color:#d69a50}.product-visual.snacks{background:linear-gradient(135deg,#fff0f0,#ffe1e3);color:#d77c88}.product-visual.household{background:linear-gradient(135deg,#eaf8f1,#d9f1e6);color:#53a981}.stock-tag{position:absolute;top:6px;right:6px;border-radius:12px;background:#ffffffdc;color:#7f899a;font-size:7px;padding:3px 6px}.product-info{padding:8px 3px 3px}.product-info small{font-size:8px;color:#a19abf}.product-info b{display:block;font-size:10px;line-height:1.35;min-height:27px;margin-top:3px;color:#39445a}.product-price{display:flex;align-items:center;justify-content:space-between;margin-top:7px}.product-price strong{font-size:10px}.plus{width:21px;height:21px;border-radius:7px;background:#f0efff;color:#7068d5;display:grid;place-items:center;font-weight:800}
+.cart{background:#fff;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;position:sticky;top:91px;max-height:calc(100vh - 110px);overflow:hidden}.cart-head{padding:16px;border-bottom:1px solid #eff1f5;display:flex;justify-content:space-between;align-items:center}.cart-head h3{font-size:13px;margin:0}.cart-head small{font-size:8px;color:#9aa4b2;display:block;margin-top:4px}.link-btn{border:0;background:transparent;color:#d17b7b;font-size:9px;font-weight:750}.cart-items{padding:5px 15px;overflow:auto;flex:1;min-height:130px}.cart-empty{min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:#a0a9b8}.cart-empty .empty-ico{width:47px;height:47px;border-radius:15px;background:#f3f2ff;color:#8a82df;display:grid;place-items:center;font-size:22px}.cart-empty b{font-size:10px;color:#657086}.cart-empty small{font-size:8px}.cart-line{display:flex;gap:8px;padding:11px 0;border-bottom:1px solid #f0f2f6}.cart-letter{width:30px;height:30px;border-radius:8px;background:#f0efff;color:#776ed8;display:grid;place-items:center;font-weight:850;font-size:11px;flex-shrink:0}.cart-main{flex:1;min-width:0}.cart-main b{display:block;font-size:9px;color:#3b465a}.cart-main small{display:block;font-size:8px;color:#9ba4b2;margin-top:3px}.qty{display:flex;align-items:center;gap:9px;margin-top:6px}.qty button{width:19px;height:19px;border:1px solid #e8eaf1;border-radius:5px;background:#fff;color:#657087;font-weight:800}.qty strong{font-size:9px}.line-total{font-size:9px;font-weight:800;white-space:nowrap}.cart-summary{padding:13px 16px 7px;border-top:1px solid #edf0f5}.summary-row{display:flex;justify-content:space-between;margin-bottom:9px;font-size:9px;color:#8b95a5}.summary-row b{color:#59657a}.summary-row.total{border-top:1px dashed #e5e8ef;padding-top:11px;margin-top:11px;align-items:center}.summary-row.total span{font-size:11px;color:#37445a;font-weight:800}.summary-row.total strong{font-size:19px;color:#252e43}.cart-bottom{padding:0 15px 13px}.cart-bottom label{display:block;font-size:8px;font-weight:800;color:#788499;margin-bottom:6px}.cart-bottom select{width:100%;padding:8px;border:1px solid #e6eaf0;border-radius:7px;font-size:9px;background:#fff;color:#536077}.checkout{width:100%;margin-top:10px;justify-content:space-between}.checkout span{flex:1;text-align:left}.offline-hint{text-align:center;font-size:8px;color:#a0a9b6;margin-top:8px}
+.toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.table-card{overflow:hidden}.table-tools{padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}.table-search{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:7px;padding:7px 9px;color:#9aa4b2}.table-search input{border:0;outline:0;font-size:9px;width:160px}.table-product{display:flex;align-items:center;gap:8px}.table-product .letter{width:28px;height:28px;border-radius:8px;background:#f0efff;color:#776ed8;display:grid;place-items:center;font-weight:800}.table-product b{font-size:9px}.mono{font-family:ui-monospace,monospace;font-size:8px}.empty-table{padding:38px;text-align:center;color:#9aa4b2;font-size:10px}.empty-table b{display:block;color:#667187;margin-bottom:5px}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.settings-card{padding:18px}.settings-card h3{font-size:13px;margin:0}.settings-card p{font-size:9px;color:#9aa4b2;margin:5px 0 14px}.setting-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #f0f2f6;padding:11px 0;font-size:9px;color:#8b95a5}.setting-row b{color:#4c5870;text-align:right}.field{display:flex;flex-direction:column;gap:5px;margin:10px 0}.field label{font-size:9px;font-weight:750;color:#718096}.field input,.field select{border:1px solid #e5e9f0;border-radius:7px;padding:10px;font-size:10px;outline:0;width:100%;background:#fff}.field input:focus,.field select:focus{border-color:#9890e8;box-shadow:0 0 0 3px #776ed815}.callout{display:flex;gap:8px;background:#fff8e9;border:1px solid #f6e7c8;color:#b78130;padding:10px;border-radius:8px;font-size:9px;line-height:1.6;margin-top:12px}.callout b{display:block}
+.modal-backdrop{position:fixed;inset:0;background:#1118278a;backdrop-filter:blur(4px);z-index:60;display:none;place-items:center;padding:16px}.modal-backdrop.show{display:grid}.modal{width:min(100%,500px);background:#fff;border-radius:15px;padding:21px;box-shadow:0 24px 80px #0e14254d;max-height:92vh;overflow:auto}.modal.large{width:min(100%,650px)}.modal-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}.modal-head h3{font-size:18px;margin:0}.modal-head p{font-size:9px;color:#9aa4b2;margin:5px 0 0}.close{border:0;background:#f3f4f8;width:30px;height:30px;border-radius:8px;color:#69758a}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.span2{grid-column:span 2}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.checkout-total{background:#f6f5ff;border:1px solid #eae8ff;border-radius:10px;padding:15px;margin-bottom:15px}.checkout-total small{font-size:9px;color:#8b86c7}.checkout-total strong{display:block;font-size:25px;color:#554db5;margin-top:5px}.receipt-paper{background:#fff;color:#111;max-width:360px;margin:auto;padding:18px;font-family:monospace}.receipt-paper h2{text-align:center;margin:0 0 4px;font-size:18px}.receipt-paper p{text-align:center;font-size:10px;margin:3px}.receipt-paper hr{border:0;border-top:1px dashed #555;margin:12px 0}.receipt-line{display:flex;justify-content:space-between;font-size:10px;margin:6px 0}.receipt-line.total{font-weight:900;font-size:13px}.toast{position:fixed;right:22px;bottom:20px;background:#172033;color:#fff;padding:12px 15px;border-radius:9px;box-shadow:0 10px 30px #11182730;font-size:10px;z-index:90;opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:1100px){.sidebar{width:225px}.main{margin-left:225px}.content{padding:22px}.topbar{padding:0 22px}.pos-layout{grid-template-columns:minmax(0,1fr) 310px}.stats{gap:9px}}
+@media(max-width:850px){.sidebar{transform:translateX(-100%);box-shadow:12px 0 35px #11182730}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.hamburger{display:grid}.topbar{height:68px;padding:0 15px}.content{padding:19px 14px 30px}.grid-two,.recent-grid{grid-template-columns:1fr 1fr}.pos-layout{grid-template-columns:1fr}.cart{position:relative;top:auto;max-height:none;min-height:300px}.cart-items{max-height:250px}}
+.cash-balance-panel{border-color:#e6e3ff;background:linear-gradient(135deg,#fff 0%,#faf9ff 100%)}.cash-balance-value{font-size:29px;font-weight:900;letter-spacing:-1px;color:#554db5;margin:5px 0 8px}.cash-balance-breakdown{font-size:10px;font-weight:750;color:#657087;line-height:1.6}.auto-refresh-note{font-size:9px;color:#8b95a7;white-space:nowrap}@media(max-width:620px){.auto-refresh-note{display:none}.stats{grid-template-columns:1fr 1fr}.stats.stats-three,.stats.profit-grid{grid-template-columns:1fr 1fr}.grid-two,.recent-grid,.settings-grid{grid-template-columns:1fr}.top-date{display:none}.top-actions{gap:6px}.topbar h1{font-size:16px}.pill{padding:7px}.page-head{align-items:flex-start}.page-head h2{font-size:19px}.page-head p{max-width:250px;line-height:1.5}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-visual{height:72px}.quick-grid{grid-template-columns:1fr 1fr}.table-search input{width:100px}.form-grid{grid-template-columns:1fr}.span2{grid-column:span 1}.page-head>.btn{white-space:nowrap}.recent-grid{gap:12px}}
+.stats.stats-three{grid-template-columns:repeat(3,minmax(0,1fr))}.stats.profit-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.report-period-card{margin-bottom:15px}.report-period-card .panel-head{align-items:center}.report-date{width:155px;max-width:42%;border:1px solid var(--line);border-radius:7px;padding:8px;font-size:10px;color:#536077;background:#fff}.profit-value{font-size:20px;letter-spacing:-.6px;font-weight:850;margin:12px 0 5px}.profit-stat{padding:15px 16px}.profit-stat small{font-size:9px;color:#8f99a9}.profit-stat.profit-result{background:#f7f6ff;border-color:#e6e3ff}.profit-stat.profit-result .profit-value{color:#554db5}.record-total{font-weight:850;color:#3b465a}.purchase-modal{width:min(100%,820px)!important}.purchase-items-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 9px}.purchase-items-head b{display:block;font-size:12px}.purchase-items-head small{display:block;font-size:9px;color:#9aa4b2;margin-top:4px}.purchase-lines-wrap{border:1px solid var(--line);border-radius:10px;overflow:hidden}.purchase-lines-header,.purchase-line-row{display:grid;grid-template-columns:minmax(180px,2.2fr) minmax(78px,.75fr) minmax(100px,1fr) minmax(110px,1fr) 32px;gap:8px;align-items:center;padding:9px 10px}.purchase-lines-header{background:#fafbfc;color:#9ba5b4;font-size:8px;font-weight:850;letter-spacing:.7px}.purchase-line-row{border-top:1px solid #eff1f5}.purchase-line-row .field{margin:0;min-width:0}.purchase-line-row label{display:none}.purchase-line-row input,.purchase-line-row select{width:100%;min-width:0;border:1px solid #e5e9f0;border-radius:7px;padding:9px 7px;font-size:9px;background:#fff;color:#536077;outline:0}.purchase-line-row input:focus,.purchase-line-row select:focus{border-color:#9890e8}.purchase-item-select{display:flex;flex-direction:column;gap:5px;min-width:0}.purchase-item-select input{font-size:8px}.purchase-line-total{font-size:10px;font-weight:800;text-align:right;white-space:nowrap}.remove-purchase-line{width:28px;height:28px;border:0;border-radius:7px;background:#fff0f0;color:#c56e75;font-weight:900}.purchase-total-row{display:flex;justify-content:space-between;align-items:center;background:#f7f6ff;border:1px solid #e8e5ff;border-radius:9px;padding:13px 14px;margin:12px 0}.purchase-total-row span{font-size:10px;font-weight:750;color:#716ba9}.purchase-total-row strong{font-size:18px;color:#5149b5}.purchase-line-empty{padding:18px;text-align:center;color:#9aa4b2;font-size:9px}@media(max-width:620px){.purchase-lines-header{display:none}.purchase-line-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 32px;gap:8px;padding:11px}.purchase-item-select{grid-column:1 / -1}.purchase-line-qty-wrap{grid-column:1}.purchase-line-row .purchase-line-cost-wrap{grid-column:2}.purchase-line-total{grid-column:1 / 3;text-align:left}.remove-purchase-line{grid-column:3;grid-row:3;justify-self:end}.purchase-modal{padding:15px!important}.purchase-items-head{align-items:flex-start}}
+@media print{body{background:#fff}.sidebar,.topbar,.content,.modal-backdrop:not(.show),.modal-head,.modal-actions,.toast{display:none!important}.modal-backdrop.show{display:block!important;position:static;background:#fff;padding:0}.modal{box-shadow:none;border:0;width:100%;max-height:none;padding:0}.receipt-paper{display:block!important}}
+
+/* Purchase item search, quick-create popup and selling-price fields */
+.purchase-modal{width:min(100%,980px)!important}
+.purchase-lines-header,.purchase-line-row{grid-template-columns:minmax(210px,2.15fr) minmax(65px,.55fr) minmax(105px,.9fr) minmax(105px,.9fr) minmax(105px,.9fr) 32px}
+.purchase-item-select{position:relative;display:flex;flex-direction:column;gap:5px;min-width:0}
+.purchase-item-search{width:100%;min-width:0;border:1px solid #e5e9f0;border-radius:7px;padding:10px 9px;font-size:10px;background:#fff;color:#536077;outline:0}
+.purchase-item-search:focus{border-color:#9890e8;box-shadow:0 0 0 3px #776ed815}
+.purchase-item-selected{font-size:8px;color:#32906c;min-height:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.purchase-suggestions{display:none;position:absolute;left:0;right:0;top:calc(100% + 3px);z-index:75;background:#fff;border:1px solid #e4e7ef;border-radius:9px;box-shadow:0 14px 34px #1a23401c;max-height:230px;overflow:auto;padding:5px}
+.purchase-suggestions.show{display:block}
+.purchase-suggestion{width:100%;border:0;background:#fff;border-radius:7px;padding:9px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.purchase-suggestion:hover{background:#f5f4ff}
+.purchase-suggestion span{min-width:0}
+.purchase-suggestion b{display:block;font-size:10px;color:#39445a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.purchase-suggestion small{display:block;font-size:8px;color:#929cad;margin-top:3px}
+.purchase-suggestion strong{font-size:9px;color:#5b54bd;white-space:nowrap}
+.purchase-no-match{font-size:9px;color:#929cad;padding:9px}
+.purchase-add-new{width:100%;border:1px dashed #aaa4ed;background:#f8f7ff;color:#625ac8;border-radius:7px;padding:9px;text-align:left;font-size:9px;font-weight:800;margin-top:4px}
+.purchase-line-row .purchase-line-qty,.purchase-line-row .purchase-line-cost,.purchase-line-row .purchase-line-selling{width:100%;min-width:0;border:1px solid #e5e9f0;border-radius:7px;padding:10px 7px;font-size:9px;background:#fff;color:#536077;outline:0}
+.purchase-line-row .purchase-line-selling{border-color:#dcd8ff;background:#fcfbff}
+.purchase-line-row .purchase-line-qty:focus,.purchase-line-row .purchase-line-cost:focus,.purchase-line-row .purchase-line-selling:focus{border-color:#9890e8}
+@media(max-width:760px){.purchase-line-row label{display:block;font-size:8px;font-weight:750;color:#8791a2;margin:0 0 4px}}
+.purchase-new-product-backdrop{z-index:80}
+@media(max-width:760px){.purchase-lines-header{display:none}.purchase-line-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 32px;gap:8px;padding:11px}.purchase-item-select{grid-column:1 / -1}.purchase-line-qty-wrap{grid-column:1}.purchase-line-row .purchase-line-cost-wrap{grid-column:2}.purchase-line-row .purchase-line-selling-wrap{grid-column:1}.purchase-line-total{grid-column:2;text-align:right;align-self:center}.remove-purchase-line{grid-column:3;grid-row:3;justify-self:end}.purchase-modal{padding:15px!important}}
+
+
+/* Cloud-first sign-in gate and installable app polish */
+.auth-gate{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 15% 15%,#37315f 0,#171d2d 44%,#0d1422 100%);display:flex;align-items:center;justify-content:center;padding:22px;overflow:auto}
+.auth-gate.hidden{display:none}
+.auth-card{width:min(100%,430px);background:#fff;border:1px solid #e8eaf2;border-radius:20px;padding:30px;box-shadow:0 28px 90px #05091470}
+.auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.auth-brand-mark{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#9b91ff,#5d55cb);display:grid;place-items:center;color:#fff;font-size:25px;font-weight:900}
+.auth-brand-name{font-size:19px;font-weight:900;letter-spacing:-.6px;color:#1d2638}
+.auth-brand-name span{color:#655bd0}
+.auth-brand-sub{font-size:8px;color:#8b95a7;letter-spacing:1.5px;font-weight:800;margin-top:3px}
+.auth-eyebrow{font-size:9px;letter-spacing:1.4px;font-weight:850;color:#7068d6;margin-bottom:8px}
+.auth-card h1{font-size:25px;letter-spacing:-.8px;margin:0;color:#202a3d}
+.auth-card .auth-intro{font-size:11px;line-height:1.65;color:#818b9d;margin:9px 0 21px}
+.auth-field{margin:13px 0}
+.auth-field label{display:block;font-size:10px;font-weight:750;color:#59657a;margin-bottom:6px}
+.auth-field input{width:100%;height:43px;border:1px solid #e1e5ee;border-radius:9px;padding:0 12px;font-size:12px;outline:none;color:#253047;background:#fff}
+.auth-field input:focus{border-color:#8d85e8;box-shadow:0 0 0 3px #776ed815}
+.auth-actions{display:grid;grid-template-columns:1fr;gap:9px;margin-top:17px}
+.auth-actions button{min-height:43px;border:0;border-radius:9px;font-size:11px;font-weight:800}
+.auth-primary{background:#665ddd;color:#fff}
+.auth-secondary{background:#f3f2ff;color:#5c55bf;border:1px solid #e2dfff!important}
+.auth-message{min-height:34px;font-size:10px;line-height:1.55;color:#69758a;margin:14px 0 0;overflow-wrap:anywhere}
+.auth-foot{border-top:1px solid #edf0f5;margin-top:16px;padding-top:13px;font-size:9px;color:#9aa3b2;display:flex;align-items:center;gap:7px}
+.auth-foot .cloud-dot{width:7px;height:7px;background:#35a879;border-radius:50%;box-shadow:0 0 0 4px #e7f7ef}
+@media(max-width:480px){.auth-card{padding:23px 19px;border-radius:16px}.auth-card h1{font-size:22px}}
+
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="auth-gate" id="authGate" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="auth-card">
+    <div class="auth-brand"><div class="auth-brand-mark">D</div><div><div class="auth-brand-name">Dynamic<span>POS</span></div><div class="auth-brand-sub">SECURE CLOUD WORKSPACE</div></div></div>
+    <div class="auth-eyebrow">YOUR STORE · YOUR DATA</div>
+    <h1 id="authTitle">Sign in to Dynamic POS</h1>
+    <p class="auth-intro">Connect to your store's cloud database. Your products, stock, purchases, sales and reports will be available across your signed-in devices.</p>
+    <div class="auth-field"><label for="gateEmail">Email</label><input id="gateEmail" type="email" placeholder="you@yourstore.com" autocomplete="username"></div>
+    <div class="auth-field"><label for="gatePassword">Password</label><input id="gatePassword" type="password" placeholder="Enter your password" autocomplete="current-password"></div>
+    <div class="auth-actions"><button class="auth-primary" id="gateSignIn">Sign in</button></div>
+    <p class="auth-message" id="gateMessage">Sign in using your assigned Supabase account.</p>
+    <div class="auth-foot"><span class="cloud-dot"></span> Secure Supabase connection · HTTPS recommended</div>
+  </div>
+</div>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="brand-logo">D</div><div><div class="brand-name">Dynamic<span>POS</span></div><div class="brand-sub">RETAIL WORKSPACE</div></div></div>
+  <div class="store-switch"><div class="store-icon">▣</div><div class="store-text"><b id="storeLabel">My Store</b><small id="branchLabel">Main Branch</small></div><span>⌄</span></div>
+  <div class="nav-group"><div class="nav-label">WORKSPACE</div>
+    <button class="nav-btn active" data-view="dashboard"><span class="nav-ico">▦</span>Dashboard</button>
+    <button class="nav-btn" data-view="pos"><span class="nav-ico">▣</span>Point of Sale</button>
+    <button class="nav-btn" data-view="vehicles"><span class="nav-ico">▤</span>Vehicles</button>
+  </div>
+  <div class="nav-group"><div class="nav-label">MANAGEMENT</div>
+    <button class="nav-btn" data-view="products"><span class="nav-ico">▤</span>Products</button>
+    <button class="nav-btn" data-view="inventory"><span class="nav-ico">▥</span>Inventory</button>
+    <button class="nav-btn" data-view="purchases"><span class="nav-ico">🛒</span>Purchases</button>
+    <button class="nav-btn" data-view="expenses"><span class="nav-ico">↘</span>Expenses</button>
+    <button class="nav-btn" data-view="sales"><span class="nav-ico">▧</span>Sales</button>
+    <button class="nav-btn" data-view="customers"><span class="nav-ico">♙</span>Customers</button>
+  </div>
+  <div class="nav-group"><div class="nav-label">INSIGHTS & SYSTEM</div>
+    <button class="nav-btn" data-view="reports"><span class="nav-ico">▨</span>Reports</button>
+    <button class="nav-btn" data-view="settings"><span class="nav-ico">⚙</span>Settings</button>
+  </div>
+  <div class="nav-spacer"></div>
+  <div class="side-note"><span class="dot"></span><div><b>Cloud workspace</b><small>Shared store data across devices</small></div></div>
+  <div class="profile"><div class="avatar">SA</div><div class="profile-text"><b>Store Admin</b><small>Administrator</small></div><span style="color:#78869b">•••</span></div>
+</aside>
+<main class="main">
+<header class="topbar">
+  <div class="top-left"><button class="icon-btn hamburger" id="menuBtn">☰</button><div><div class="crumb">My Store / <span id="crumb">Dashboard</span></div><h1 id="pageTitle">Dashboard</h1></div></div>
+  <div class="top-actions"><div class="pill online" id="networkPill">● <span>Online</span></div><span class="auto-refresh-note" id="autoRefreshNote">Auto refresh · 10 sec</span><button class="btn ghost" id="syncBtn">↻ <span>Sync</span><b id="pendingBadge" style="display:none;background:#fff0d8;color:#a66b18;padding:2px 5px;border-radius:12px">0</b></button><button class="icon-btn" id="dateBtn" title="Today">◷</button><button class="btn ghost" id="topLogout">Sign out</button></div>
+</header>
+
+<div class="content">
+<section class="page active" id="page-dashboard">
+  <div class="page-head"><div><div class="eyebrow">STORE OVERVIEW</div><h2>Good day, Store Admin ✦</h2><p>Here’s what’s happening with your store today.</p></div><button class="btn primary" onclick="showPage('pos')">＋ New sale</button></div>
+  <div class="stats">
+    <div class="card stat"><div class="stat-top">Today's revenue <span class="stat-icon violet">↗</span></div><div class="stat-value" id="statRevenue">LKR 0</div><div class="stat-foot">From completed sales on this device</div></div>
+    <div class="card stat"><div class="stat-top">Transactions <span class="stat-icon blue">▣</span></div><div class="stat-value" id="statTransactions">0</div><div class="stat-foot">Today's completed sales</div></div>
+    <div class="card stat"><div class="stat-top">Products in stock <span class="stat-icon green">▥</span></div><div class="stat-value" id="statStock">0</div><div class="stat-foot" id="statProductCount">0 active products</div></div>
+    <div class="card stat"><div class="stat-top">Low stock alerts <span class="stat-icon amber">!</span></div><div class="stat-value" id="statLow">0</div><div class="stat-foot">Items at or below reorder level</div></div>
+  </div>
+  <div class="card panel cash-balance-panel" id="cashBalancePanel" style="margin-bottom:16px">
+    <div class="panel-head"><div><h3>Cash balance</h3><p>All-time balance using your requested formula</p></div><span class="badge ok">AUTO UPDATED</span></div>
+    <div class="cash-balance-value" id="cashBalanceValue">LKR 0</div>
+    <div class="cash-balance-breakdown" id="cashBalanceBreakdown">Sales LKR 0 − Purchases LKR 0 − Expenses LKR 0</div>
+    <p class="muted" style="font-size:9px;margin:10px 0 0">This formula includes all recorded payment methods (cash, card and bank transfer); it is not a physical cash-drawer count and does not include an opening balance.</p>
+  </div>
+  <div class="card panel" id="vehicleDashboard" hidden style="margin-bottom:16px">
+    <div class="panel-head"><div><h3>Vehicle Availability</h3><p>Registered vehicles awaiting billing</p></div><button class="btn primary" onclick="showPage('vehicles')">View vehicles</button></div>
+    <div class="stat-value" id="dashboardVehicleCount">0</div><div id="dashboardVehicleList" class="table-wrap"></div>
+  </div>
+  <div class="grid-two">
+    <div class="card panel"><div class="panel-head"><div><h3>Sales activity</h3><p>Last seven days · local transaction history</p></div><span class="badge ok">LIVE DATA</span></div><div class="chart-summary" id="chartTotal">LKR 0 <small>Recorded revenue</small></div><div class="chart" id="salesChart"></div></div>
+    <div class="card panel"><div class="panel-head"><div><h3>Quick actions</h3><p>Common store operations</p></div></div><div class="quick-grid">
+      <button class="quick" onclick="showPage('pos')"><span class="qicon">▣</span><span><b>Open POS</b><small>Start a new sale</small></span></button>
+      <button class="quick" onclick="openProductModal()"><span class="qicon">＋</span><span><b>Add product</b><small>Update catalogue</small></span></button>
+      <button class="quick" onclick="showPage('inventory')"><span class="qicon">▥</span><span><b>Inventory</b><small>Review stock levels</small></span></button>
+      <button class="quick" onclick="showPage('reports')"><span class="qicon">▨</span><span><b>Reports</b><small>Sales performance</small></span></button>
+    </div></div>
+  </div>
+  <div class="recent-grid">
+    <div class="card"><div class="panel" style="padding-bottom:10px"><div class="panel-head"><div><h3>Recent transactions</h3><p>Latest completed sales</p></div><button class="btn ghost small" onclick="showPage('sales')">View all ↗</button></div></div><div class="table-wrap" id="recentSales"></div></div>
+    <div class="card panel"><div class="panel-head"><div><h3>Sync status</h3><p>Cloud connection overview</p></div><span class="stat-icon violet">↻</span></div><div class="sync-row"><span class="status-dot"></span><div><b id="syncStatusText">0 pending sales</b><small id="syncStatusSub">Cached safely on this device</small></div></div><div class="progress"><span id="syncProgress" style="width:100%"></span></div><p class="muted" id="syncHint" style="font-size:9px;margin:12px 0 0">Connect your cloud account in Settings to sync.</p></div>
+  </div>
+</section>
+
+<section class="page" id="page-vehicles">
+  <div class="page-head"><div><div class="eyebrow">WORKSHOP WORKSPACE</div><h2>Vehicle Availability</h2><p>Register vehicle numbers, see vehicles awaiting billing and review payments.</p></div></div>
+  <div class="card panel" id="vehicleDisabled"><div class="panel-head"><div><h3 id="vehicleSetupTitle">Vehicle billing setup</h3><p id="vehicleSetupMessage">Loading cloud vehicle data…</p></div><button class="btn primary" id="enableVehicleBilling" hidden>Enable vehicle billing</button></div><details id="vehicleSetupSQL" hidden style="margin-top:12px"><summary>One-time vehicle database update (SQL)</summary><p class="muted">Sync all old pending records on every device first. Copy this SQL into Supabase Dashboard → SQL Editor and run it once. Then click Sync in this app.</p><textarea id="vehicleSQL" readonly rows="8" style="width:100%;margin:8px 0;font:12px monospace"></textarea><button class="btn ghost" id="copyVehicleSQL">Copy SQL</button></details></div>
+  <div id="vehicleActivePanel" hidden>
+    <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(155px,1fr))">
+      <div class="card stat"><div class="stat-top">Vehicles available</div><div class="stat-value" id="availableVehicleCount">—</div><div class="stat-foot">Registered, not yet billed</div></div>
+      <div class="card stat"><div class="stat-top">Billed today</div><div class="stat-value" id="billedVehicleCount">0</div><div class="stat-foot">Completed vehicle bills</div></div>
+      <div class="card stat"><div class="stat-top">Vehicle payments today</div><div class="stat-value" id="vehicleDayRevenue">LKR 0</div><div class="stat-foot">Total of today's vehicle bills</div></div>
+    </div>
+    <div class="card panel" style="margin-bottom:16px"><h3>Register vehicle</h3><p class="muted">Enter the vehicle number only. Arrival date and time are saved automatically.</p>
+      <form id="vehicleRegisterForm" class="toolbar" style="align-items:end;flex-wrap:wrap;margin-top:10px"><div class="field" style="flex:1;min-width:180px;margin:0"><label for="vehicleNumberInput">Vehicle number</label><input id="vehicleNumberInput" placeholder="e.g. WP CAB-1234" autocomplete="off" maxlength="40" required style="text-transform:uppercase"></div><button class="btn primary" type="submit" id="registerVehicleBtn">＋ Register</button></form>
+      <p class="muted" id="vehicleNetworkHint" style="margin-top:8px">Vehicle registration and billing require internet access.</p>
+    </div>
+    <div class="card" style="margin-bottom:16px"><div class="panel"><h3>Available vehicles</h3><p class="muted">Vehicles are automatically removed from this list when their bill is confirmed.</p></div><div class="table-wrap" id="activeVehicleTable"></div></div>
+  </div>
+  <div class="card" style="margin-bottom:16px"><div class="panel"><div class="panel-head"><div><h3>Vehicle History</h3><p>Search by vehicle number to see past visits and payments.</p></div><button class="btn ghost small" id="exportVehicleHistory">Export CSV</button></div>
+    <div class="field"><label for="vehicleHistorySearch">Vehicle number</label><input id="vehicleHistorySearch" placeholder="Search vehicle number…" autocomplete="off"></div>
+    <div class="toolbar" style="flex-wrap:wrap"><b id="vehicleHistoryCount">0 bills</b><b id="vehicleHistoryTotal">LKR 0 total</b></div></div>
+    <div class="table-wrap" id="vehicleHistorySummary"></div><div class="table-wrap" id="vehicleHistoryTable"></div>
+  </div>
+</section>
+
+<section class="page" id="page-pos">
+  <div class="pos-layout">
+    <div><div class="pos-toolbar"><div><div class="eyebrow">CHECKOUT WORKSPACE</div><h2>Find products</h2></div><span class="muted" style="font-size:9px">▥ Scan or search</span></div>
+      <div class="searchbox"><span>⌕</span><input id="posSearch" placeholder="Search product, SKU or barcode…" autocomplete="off"><kbd style="font-size:8px;color:#a1a9b7">SCAN</kbd></div>
+      <div class="categories" id="categories"></div><div class="product-grid" id="posProducts"></div>
+    </div>
+    <aside class="cart">
+      <div class="cart-head"><div><h3>Current order</h3><small id="cartCount">0 items in cart</small></div><button class="link-btn" id="clearCart">Clear</button></div>
+      <div class="cart-items" id="cartItems"><div class="cart-empty"><div class="empty-ico">🛒</div><b>Your cart is empty</b><small>Select products to start a sale.</small></div></div>
+      <div class="cart-summary"><div class="summary-row"><span>Subtotal</span><b id="cartSubtotal">LKR 0</b></div><div class="summary-row"><span>Discount</span><b id="cartDiscount">LKR 0</b></div><div class="summary-row total"><span>Total</span><strong id="cartTotal">LKR 0</strong></div></div>
+      <div class="cart-bottom"><label>PAYMENT METHOD</label><select id="paymentMethod"><option>Cash</option><option>Card</option><option>Bank transfer</option><option>Other</option></select><button class="btn primary checkout" id="checkoutBtn" disabled><span>Bill vehicle</span><strong id="checkoutTotal">LKR 0</strong> →</button><div class="offline-hint">◉ Online vehicle billing required</div></div>
+    </aside>
+  </div>
+</section>
+
+<section class="page" id="page-products">
+  <div class="page-head"><div><div class="eyebrow">CATALOGUE</div><h2>Product management</h2><p>Manage products, pricing and barcode details.</p></div><button class="btn primary" onclick="openProductModal()">＋ Add product</button></div>
+  <div class="card table-card"><div class="table-tools"><b id="productCount">0 products</b><div class="table-search">⌕ <input id="productSearch" placeholder="Search products…"></div></div><div class="table-wrap" id="productsTable"></div></div>
+</section>
+
+<section class="page" id="page-inventory">
+  <div class="page-head"><div><div class="eyebrow">STOCK CONTROL</div><h2>Inventory overview</h2><p>Monitor stock levels and identify products that need replenishment.</p></div><button class="btn ghost" onclick="exportProducts()">⇩ Export CSV</button></div>
+  <div class="stats stats-three"><div class="card stat"><div class="stat-top">Total products <span class="stat-icon blue">▤</span></div><div class="stat-value" id="invProducts">0</div><div class="stat-foot">Active catalogue</div></div><div class="card stat"><div class="stat-top">Low stock items <span class="stat-icon amber">!</span></div><div class="stat-value" id="invLow">0</div><div class="stat-foot">Reorder recommended</div></div><div class="card stat"><div class="stat-top">Total units <span class="stat-icon green">▥</span></div><div class="stat-value" id="invUnits">0</div><div class="stat-foot">Current local stock</div></div></div>
+  <div class="card table-card"><div class="panel"><div class="panel-head"><div><h3>Stock levels</h3><p>Adjust quantities and review reorder status.</p></div></div></div><div class="table-wrap" id="inventoryTable"></div></div>
+</section>
+
+<section class="page" id="page-purchases">
+  <div class="page-head"><div><div class="eyebrow">STOCK BUYING & SUPPLIER RECORDS</div><h2>Purchases</h2><p>Record purchase date, supplier, invoice and purchase amount. Linked products increase stock automatically.</p></div><button class="btn primary" onclick="openPurchaseModal()">＋ Add purchase</button></div>
+  <div class="stats stats-three"><div class="card stat"><div class="stat-top">Total purchases <span class="stat-icon violet">↘</span></div><div class="stat-value" id="purchaseTotal">LKR 0</div><div class="stat-foot">All recorded purchases</div></div><div class="card stat"><div class="stat-top">Purchase entries <span class="stat-icon blue">▤</span></div><div class="stat-value" id="purchaseCount">0</div><div class="stat-foot">Saved purchase records</div></div><div class="card stat"><div class="stat-top">This month <span class="stat-icon green">◷</span></div><div class="stat-value" id="purchaseMonthTotal">LKR 0</div><div class="stat-foot">Purchases recorded this month</div></div></div>
+  <div class="card table-card"><div class="table-tools"><b>Purchase history</b><div class="toolbar"><div class="table-search">⌕ <input id="purchaseSearch" placeholder="Search supplier / invoice…"></div><button class="btn ghost small" onclick="exportPurchases()">⇩ CSV</button></div></div><div class="table-wrap" id="purchasesTable"></div></div>
+</section>
+
+<section class="page" id="page-expenses">
+  <div class="page-head"><div><div class="eyebrow">OPERATING COSTS</div><h2>Expenses</h2><p>Record rent, salaries, electricity, transport and other business expenses.</p></div><button class="btn primary" onclick="openExpenseModal()">＋ Add expense</button></div>
+  <div class="stats stats-three"><div class="card stat"><div class="stat-top">Total expenses <span class="stat-icon amber">↘</span></div><div class="stat-value" id="expenseTotal">LKR 0</div><div class="stat-foot">All recorded expenses</div></div><div class="card stat"><div class="stat-top">Expense entries <span class="stat-icon blue">▤</span></div><div class="stat-value" id="expenseCount">0</div><div class="stat-foot">Saved expense records</div></div><div class="card stat"><div class="stat-top">This month <span class="stat-icon green">◷</span></div><div class="stat-value" id="expenseMonthTotal">LKR 0</div><div class="stat-foot">Expenses recorded this month</div></div></div>
+  <div class="card table-card"><div class="table-tools"><b>Expense history</b><div class="toolbar"><div class="table-search">⌕ <input id="expenseSearch" placeholder="Search category / details…"></div><button class="btn ghost small" onclick="exportExpenses()">⇩ CSV</button></div></div><div class="table-wrap" id="expensesTable"></div></div>
+</section>
+
+<section class="page" id="page-sales">
+  <div class="page-head"><div><div class="eyebrow">TRANSACTION HISTORY</div><h2>Sales</h2><p>Review completed transactions and sync status.</p></div><button class="btn ghost" onclick="exportSales()">⇩ Export CSV</button></div>
+  <div class="card table-card"><div class="table-tools"><b id="salesCount">0 transactions</b><div class="table-search">⌕ <input id="salesSearch" placeholder="Search receipt / vehicle…"></div></div><div class="table-wrap" id="salesTable"></div></div>
+</section>
+
+<section class="page" id="page-customers">
+  <div class="page-head"><div><div class="eyebrow">RELATIONSHIPS</div><h2>Customers</h2><p>Keep customer records and understand repeat visits.</p></div><button class="btn primary" onclick="openCustomerModal()">＋ Add customer</button></div>
+  <div class="card table-card"><div class="table-tools"><b id="customerCount">0 customers</b><div class="table-search">⌕ <input id="customerSearch" placeholder="Search customers…"></div></div><div class="table-wrap" id="customersTable"></div></div>
+</section>
+
+<section class="page" id="page-reports">
+  <div class="page-head"><div><div class="eyebrow">BUSINESS PERFORMANCE</div><h2>Daily & monthly profit</h2><p>Select a date or month to calculate your store profit.</p></div><div class="toolbar"><button class="btn ghost" onclick="exportPurchases()">⇩ Purchases</button><button class="btn ghost" onclick="exportExpenses()">⇩ Expenses</button></div></div>
+  <div class="card panel report-period-card"><div class="panel-head"><div><h3>Daily profit</h3><p>COGS is calculated from the cost price saved on each sale item</p></div><input class="report-date" type="date" id="dailyDate"></div>
+    <div class="stats profit-grid" style="margin:0"><div class="card profit-stat"><small>Sales</small><div class="profit-value" id="dailySales">LKR 0</div></div><div class="card profit-stat"><small>COGS</small><div class="profit-value" id="dailyCogs">LKR 0</div></div><div class="card profit-stat"><small>Gross profit</small><div class="profit-value" id="dailyGrossProfit">LKR 0</div></div><div class="card profit-stat"><small>Expenses</small><div class="profit-value" id="dailyExpenses">LKR 0</div></div><div class="card profit-stat profit-result"><small>Net profit</small><div class="profit-value" id="dailyProfit">LKR 0</div></div></div>
+  </div>
+  <div class="card panel report-period-card"><div class="panel-head"><div><h3>Monthly profit</h3><p>COGS is calculated from the cost price saved on each sale item</p></div><input class="report-date" type="month" id="monthlyMonth"></div>
+    <div class="stats profit-grid" style="margin:0"><div class="card profit-stat"><small>Sales</small><div class="profit-value" id="monthlySales">LKR 0</div></div><div class="card profit-stat"><small>COGS</small><div class="profit-value" id="monthlyCogs">LKR 0</div></div><div class="card profit-stat"><small>Gross profit</small><div class="profit-value" id="monthlyGrossProfit">LKR 0</div></div><div class="card profit-stat"><small>Expenses</small><div class="profit-value" id="monthlyExpenses">LKR 0</div></div><div class="card profit-stat profit-result"><small>Net profit</small><div class="profit-value" id="monthlyProfit">LKR 0</div></div></div>
+  </div>
+  <div class="card panel report-period-card" id="reportCashBalance"><div class="panel-head"><div><h3>Current cash balance</h3><p>All-time calculation across recorded transactions</p></div></div><div class="stats profit-grid" style="margin:0"><div class="card profit-stat"><small>Total sales</small><div class="profit-value" id="reportCashSales">LKR 0</div></div><div class="card profit-stat"><small>Total purchases</small><div class="profit-value" id="reportCashPurchases">LKR 0</div></div><div class="card profit-stat"><small>Total expenses</small><div class="profit-value" id="reportCashExpenses">LKR 0</div></div><div class="card profit-stat profit-result" style="grid-column:span 2"><small>Cash balance</small><div class="profit-value" id="reportCashValue">LKR 0</div></div></div></div>
+  <div class="card panel"><div class="panel-head"><div><h3>Profit & cash balance formulas</h3><p>Purchases are used for cash balance, not directly deducted again from profit.</p></div><span class="badge ok">COGS METHOD</span></div><div style="font-size:14px;font-weight:850;color:#554db5;padding:8px 0">Gross Profit = Sales − COGS</div><div style="font-size:14px;font-weight:850;color:#554db5;padding:0 0 8px">Net Profit = Sales − COGS − Expenses</div><div style="font-size:14px;font-weight:850;color:#554db5;padding:0 0 8px">Cash Balance = Total Sales − Purchases − Expenses</div><div class="callout"><span>ℹ</span><div><b>How COGS is calculated</b>Each sold quantity is multiplied by that item's saved cost price at the time of sale. Older sales without a saved cost snapshot use the current product cost as an estimate. Cash balance includes all payment methods, so it is not the same as cash physically in the drawer.</div></div></div>
+</section>
+
+<section class="page" id="page-settings">
+  <div class="page-head"><div><div class="eyebrow">WORKSPACE CONFIGURATION</div><h2>Settings</h2><p>Configure your store, cloud connection and device.</p></div></div>
+  <div class="settings-grid">
+    <div class="card settings-card"><h3>Store profile</h3><p>Business name and branch information shown in your workspace.</p><div class="field"><label>Store name</label><input id="settingStore" value="My Store"></div><div class="field"><label>Branch name</label><input id="settingBranch" value="Main Branch"></div><div class="field"><label>Currency</label><select id="settingCurrency"><option value="LKR">Sri Lankan Rupee (LKR)</option><option value="USD">US Dollar (USD)</option><option value="INR">Indian Rupee (INR)</option></select></div><button class="btn primary" id="saveStore">Save store profile</button></div>
+    <div class="card settings-card" id="adminCloudSettings"><h3>Supabase Cloud Database</h3><p>Project credentials are prefilled. Sign in with an account assigned by your administrator.</p><div class="field"><label>Supabase Project URL</label><input id="cloudUrl" value="https://zqhooopkjgpmfjlztkbc.supabase.co" spellcheck="false"></div><div class="field"><label>Publishable API key</label><input id="cloudKey" value="sb_publishable_YGkWipMVsugSAyo_qkZQaA_1lU9aWFe" spellcheck="false"></div><div class="toolbar"><button class="btn ghost" id="saveCloud">Save connection</button><button class="btn ghost" id="testCloud">Test project</button></div><div class="setting-row"><span>Business ID</span><b id="businessId" class="mono">Created after sign-in</b></div><div class="setting-row"><span>Branch ID</span><b id="branchId" class="mono">Created after sign-in</b></div><div class="setting-row"><span>Cloud status</span><b id="cloudStatus">Not connected</b></div><div class="field"><label>Email</label><input id="cloudEmail" type="email" placeholder="you@yourstore.com" autocomplete="username"></div><div class="field"><label>Password</label><input id="cloudPassword" type="password" placeholder="At least 8 characters" autocomplete="current-password"></div><div class="toolbar"><button class="btn primary" id="cloudLogin">Sign in</button><button class="btn ghost" id="cloudLogout">Sign out</button></div><div class="setting-row"><span>Pending cloud records</span><b id="cloudQueue">0</b></div><button class="btn primary" style="width:100%;margin-top:8px" id="cloudSyncNow">↻ Sync all data now</button><div class="callout"><span>ℹ</span><div><b>One-time database setup required</b>Run the supplied Dynamic_POS_Supabase_Setup.sql in Supabase Dashboard → SQL Editor before signing in. This creates the protected tables, branch, policies and sync functions.</div></div><p id="cloudMessage" style="line-height:1.6;margin:9px 0 0"></p></div>
+    <div class="card settings-card"><h3>Offline & device</h3><p>Cloud-first data with a secure local cache for temporary offline use.</p><div class="setting-row"><span>Local storage</span><b>Offline recovery cache</b></div><div class="setting-row"><span>Vehicle checkout</span><b>Online only</b></div><div class="setting-row"><span>Current device</span><b id="deviceStatus">Online</b></div><div class="setting-row"><span>Pending sales</span><b id="pendingSalesSetting">0</b></div><div class="callout"><span>!</span><div><b>Cloud data is authoritative</b>Online changes sync to Supabase automatically. When the connection drops, this device keeps a temporary queue and uploads it when the connection returns.</div></div></div>
+    <div class="card settings-card"><h3>Data management</h3><p>Export your local data for backup and review.</p><div class="toolbar"><button class="btn ghost" onclick="exportProducts()">⇩ Products</button><button class="btn ghost" onclick="exportSales()">⇩ Sales</button><button class="btn ghost" onclick="exportPurchases()">⇩ Purchases</button><button class="btn ghost" onclick="exportExpenses()">⇩ Expenses</button><button class="btn ghost" onclick="exportBackup()">⇩ Full backup</button></div><div class="callout"><span>!</span><div><b>Important</b>Do not use demo products or demo customer records as real business records. Set your own store profile and catalogue before live use.</div></div></div>
+  </div>
+</section>
+</div>
+</main>
+</div>
+
+<div class="modal-backdrop" id="productModal"><div class="modal"><div class="modal-head"><div><h3 id="productModalTitle">Add product</h3><p id="productModalHint">Add a product to your catalogue.</p></div><button class="close" onclick="closeModal('productModal')">✕</button></div><div class="form-grid">
+  <div class="field span2"><label>Product name *</label><input id="pName" placeholder="e.g. Coconut milk 400ml"></div>
+  <div class="field"><label>SKU *</label><input id="pSku" placeholder="SKU-001"></div><div class="field"><label>Barcode</label><input id="pBarcode" placeholder="Scan or enter barcode"></div>
+  <div class="field"><label>Category</label><select id="pCategory"><option>Grocery</option><option>Dairy</option><option>Beverages</option><option>Snacks</option><option>Household</option><option>Other</option></select></div><div class="field"><label>Unit</label><select id="pUnit"><option>unit</option><option>pack</option><option>bottle</option><option>kg</option><option>g</option><option>litre</option><option>box</option></select></div>
+  <div class="field"><label>Selling price *</label><input id="pPrice" type="number" min="0" step=".01"></div><div class="field"><label>Cost price</label><input id="pCost" type="number" min="0" step=".01"></div><div class="field span2"><label id="pStockLabel">Opening stock</label><input id="pStock" type="number" min="0" step=".001"></div>
+</div><div class="modal-actions"><button class="btn ghost" onclick="closeModal('productModal')">Cancel</button><button class="btn primary" id="saveProduct">Save product</button></div></div></div>
+
+<div class="modal-backdrop" id="customerModal"><div class="modal"><div class="modal-head"><div><h3>Add customer</h3><p>Save customer details on this device.</p></div><button class="close" onclick="closeModal('customerModal')">✕</button></div><div class="field"><label>Customer name *</label><input id="cName" placeholder="Customer name"></div><div class="field"><label>Phone number</label><input id="cPhone" placeholder="07X XXX XXXX"></div><div class="field"><label>Email</label><input id="cEmail" type="email" placeholder="customer@example.com"></div><div class="modal-actions"><button class="btn ghost" onclick="closeModal('customerModal')">Cancel</button><button class="btn primary" id="saveCustomer">Save customer</button></div></div></div>
+
+<div class="modal-backdrop" id="checkoutModal"><div class="modal"><div class="modal-head"><div><h3>Complete sale</h3><p>Confirm payment to finish this transaction.</p></div><button class="close" onclick="closeModal('checkoutModal')">✕</button></div><div class="checkout-total"><small>TOTAL TO COLLECT</small><strong id="checkoutGrand">LKR 0</strong></div><div class="field"><label>Discount amount</label><input id="discountInput" type="number" min="0" step=".01" value="0"></div><div class="field"><label>Vehicle number (required)</label><select id="saleCustomer" required><option value="">Select a registered vehicle</option></select></div><div class="field"><label>Cash received (cash payments)</label><input id="cashReceived" type="number" min="0" step=".01" placeholder="Enter amount received"></div><div class="setting-row"><span>Change due</span><b id="changeDue">LKR 0</b></div><div class="callout"><span>◉</span><div>Only a registered vehicle can be billed. The vehicle leaves the available list when payment is confirmed by the cloud.</div></div><div class="modal-actions"><button class="btn ghost" onclick="closeModal('checkoutModal')">Back</button><button class="btn primary" id="confirmSale">✓ Confirm payment</button></div></div></div>
+
+<div class="modal-backdrop" id="purchaseModal"><div class="modal large purchase-modal"><div class="modal-head"><div><h3>Add purchase bill</h3><p>Search items by name, code or barcode. Add missing items, then enter quantity, purchase cost and selling price.</p></div><button class="close" onclick="closeModal('purchaseModal')">✕</button></div>
+  <div class="form-grid"><div class="field"><label>Purchase date *</label><input id="purchaseDate" type="date"></div><div class="field"><label>Supplier *</label><input id="purchaseSupplier" placeholder="Supplier name"></div><div class="field span2"><label>Invoice / Bill number</label><input id="purchaseInvoice" placeholder="Supplier invoice number"></div></div>
+  <div class="purchase-items-head"><div><b>Bill items</b><small>Add every item listed on this supplier bill.</small></div><button class="btn ghost small" type="button" id="addPurchaseLine">＋ Add item</button></div>
+  <div class="purchase-lines-wrap"><div class="purchase-lines-header"><span>SEARCH ITEM (NAME / CODE / BARCODE)</span><span>QTY</span><span>PURCHASE COST</span><span>SELLING PRICE</span><span>LINE TOTAL</span><span></span></div><div id="purchaseLines"></div></div>
+  <div class="purchase-total-row"><span>Bill total</span><strong id="purchaseBillTotal">LKR 0</strong></div>
+  <div class="field"><label>Notes</label><input id="purchaseNotes" placeholder="Optional notes for this bill"></div>
+  <div class="callout"><span>ℹ</span><div>All item quantities will be added to stock when you save this bill. The bill total is recorded once in your purchase and profit reports.</div></div>
+  <div class="modal-actions"><button class="btn ghost" onclick="closeModal('purchaseModal')">Cancel</button><button class="btn primary" id="savePurchase">Save complete bill</button></div></div></div>
+
+<div class="modal-backdrop purchase-new-product-backdrop" id="purchaseNewProductModal"><div class="modal"><div class="modal-head"><div><h3>Add new item to catalogue</h3><p>This item will be added to Products and linked to the current purchase bill.</p></div><button class="close" type="button" onclick="closeModal('purchaseNewProductModal')">✕</button></div>
+  <div class="form-grid">
+    <div class="field span2"><label>Item name *</label><input id="pnName" placeholder="Enter product name"></div>
+    <div class="field"><label>Item code / SKU *</label><input id="pnSku" placeholder="e.g. ITEM-001"></div>
+    <div class="field"><label>Barcode</label><input id="pnBarcode" placeholder="Scan or enter barcode"></div>
+    <div class="field"><label>Category</label><select id="pnCategory"><option>Grocery</option><option>Dairy</option><option>Beverages</option><option>Snacks</option><option>Household</option><option>Other</option></select></div>
+    <div class="field"><label>Unit</label><select id="pnUnit"><option>unit</option><option>pack</option><option>bottle</option><option>kg</option><option>g</option><option>litre</option><option>box</option><option>bar</option></select></div>
+    <div class="field"><label>Purchase cost *</label><input id="pnCost" type="number" min="0.01" step=".01" placeholder="0.00"></div>
+    <div class="field"><label>Selling price *</label><input id="pnPrice" type="number" min="0.01" step=".01" placeholder="0.00"></div>
+  </div>
+  <div class="callout"><span>ℹ</span><div><b>Stock will be added from this bill</b>The new item starts with zero stock in the catalogue. Its purchase quantity will be added when you save the complete purchase bill.</div></div>
+  <div class="modal-actions"><button class="btn ghost" type="button" onclick="closeModal('purchaseNewProductModal')">Cancel</button><button class="btn primary" type="button" id="savePurchaseNewProduct">＋ Add item to this bill</button></div></div></div>
+
+<div class="modal-backdrop" id="expenseModal"><div class="modal"><div class="modal-head"><div><h3>Add expense</h3><p>Record a business expense with its date and amount.</p></div><button class="close" onclick="closeModal('expenseModal')">✕</button></div>
+  <div class="form-grid"><div class="field"><label>Expense date *</label><input id="expenseDate" type="date"></div><div class="field"><label>Category *</label><select id="expenseCategory"><option>Rent</option><option>Salary</option><option>Electricity</option><option>Water</option><option>Internet / Phone</option><option>Transport</option><option>Maintenance</option><option>Packaging</option><option>Other</option></select></div><div class="field span2"><label>Description</label><input id="expenseDescription" placeholder="What was this expense for?"></div><div class="field"><label>Amount *</label><input id="expenseAmount" type="number" min="0.01" step=".01" placeholder="0.00"></div><div class="field"><label>Reference / receipt no.</label><input id="expenseReference" placeholder="Optional reference"></div></div>
+  <div class="modal-actions"><button class="btn ghost" onclick="closeModal('expenseModal')">Cancel</button><button class="btn primary" id="saveExpense">Save expense</button></div></div></div>
+
+<div class="modal-backdrop" id="receiptModal"><div class="modal large"><div class="modal-head"><div><h3>Sale receipt</h3><p>Print a receipt for your customer.</p></div><button class="close" onclick="closeModal('receiptModal')">✕</button></div><div id="receiptContent"></div><div class="modal-actions"><button class="btn ghost" onclick="closeModal('receiptModal')">Close</button><button class="btn primary" onclick="window.print()">⎙ Print receipt</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const DEFAULT_SUPABASE_URL="https://zqhooopkjgpmfjlztkbc.supabase.co";
+const DEFAULT_SUPABASE_KEY="sb_publishable_YGkWipMVsugSAyo_qkZQaA_1lU9aWFe";
+const KEY={products:"dynamicpos_products_v1",sales:"dynamicpos_sales_v1",customers:"dynamicpos_customers_v1",purchases:"dynamicpos_purchases_v1",expenses:"dynamicpos_expenses_v1",settings:"dynamicpos_settings_v1",cloud:"dynamicpos_cloud_v1",session:"dynamicpos_session_v1"};
+const demoProducts=[
+{id:"demo-rice",name:"Basmati Rice 1kg",sku:"RICE-001",barcode:"4791001000011",category:"Grocery",price:780,cost:620,stock:42,unit:"pack",active:true},
+{id:"demo-milk",name:"Fresh Milk 1L",sku:"DAIRY-001",barcode:"4791001000012",category:"Dairy",price:520,cost:430,stock:18,unit:"bottle",active:true},
+{id:"demo-flour",name:"Wheat Flour 1kg",sku:"GROC-002",barcode:"4791001000013",category:"Grocery",price:240,cost:190,stock:65,unit:"pack",active:true},
+{id:"demo-tea",name:"Ceylon Tea 200g",sku:"TEA-001",barcode:"4791001000014",category:"Beverages",price:890,cost:690,stock:24,unit:"pack",active:true},
+{id:"demo-water",name:"Mineral Water 1L",sku:"DRINK-001",barcode:"4791001000015",category:"Beverages",price:180,cost:110,stock:7,unit:"bottle",active:true},
+{id:"demo-biscuit",name:"Chocolate Biscuits",sku:"SNACK-001",barcode:"4791001000016",category:"Snacks",price:350,cost:260,stock:31,unit:"pack",active:true},
+{id:"demo-dish",name:"Dishwash Liquid 500ml",sku:"HOME-001",barcode:"4791001000017",category:"Household",price:640,cost:470,stock:12,unit:"bottle",active:true},
+{id:"demo-noodle",name:"Instant Noodles",sku:"SNACK-002",barcode:"4791001000018",category:"Snacks",price:160,cost:105,stock:54,unit:"pack",active:true},
+{id:"demo-eggs",name:"Eggs (10 pack)",sku:"DAIRY-002",barcode:"4791001000019",category:"Dairy",price:680,cost:590,stock:9,unit:"pack",active:true},
+{id:"demo-powder",name:"Laundry Powder 1kg",sku:"HOME-002",barcode:"4791001000020",category:"Household",price:920,cost:730,stock:16,unit:"pack",active:true},
+{id:"demo-juice",name:"Orange Juice 1L",sku:"DRINK-002",barcode:"4791001000021",category:"Beverages",price:490,cost:360,stock:21,unit:"bottle",active:true},
+{id:"demo-soap",name:"Bath Soap",sku:"HOME-003",barcode:"4791001000022",category:"Household",price:220,cost:145,stock:4,unit:"bar",active:true}
+];
+const demoCustomers=[{id:"C-1001",name:"Nimal Perera",phone:"077 123 4567",email:"",visits:18,totalSpent:48250},{id:"C-1002",name:"Fathima Nazeer",phone:"071 234 5678",email:"",visits:12,totalSpent:31680},{id:"C-1003",name:"Kamal Silva",phone:"076 345 6789",email:"",visits:9,totalSpent:22840}];
+let session=load(KEY.session,null);
+let activeDataScope=session?.user_id||"legacy";
+function scopedKey(k){return activeDataScope==="legacy"?k:(k+"_"+activeDataScope)}
+let products=load(scopedKey(KEY.products),[]),sales=load(scopedKey(KEY.sales),[]),customers=load(scopedKey(KEY.customers),[]),purchases=load(scopedKey(KEY.purchases),[]),expenses=load(scopedKey(KEY.expenses),[]),settings=load(scopedKey(KEY.settings),{store:"My Store",branch:"Main Branch",currency:"LKR"}),cloud=load(KEY.cloud,{url:DEFAULT_SUPABASE_URL,key:DEFAULT_SUPABASE_KEY,businessId:"",branchId:"",userId:"",initialImportDone:false}),cart=[],activeCategory="All",editingProductId=null,lastReceipt=null,cloudSyncBusy=false,cloudConnected=false,cloudRefreshTimer=null,lastCloudSyncAt=0;
+let vehicleState={supported:false,enabled:false,visits:[],scope:""},vehicleActionBusy=false,vehicleAttempt=null;
+if(!cloud.url)cloud.url=DEFAULT_SUPABASE_URL;if(!cloud.key)cloud.key=DEFAULT_SUPABASE_KEY;
+function load(k,fallback){try{const v=localStorage.getItem(k);return v?JSON.parse(v):structuredClone(fallback)}catch(e){return structuredClone(fallback)}}
+function saveAll(){localStorage.setItem(scopedKey(KEY.products),JSON.stringify(products));localStorage.setItem(scopedKey(KEY.sales),JSON.stringify(sales));localStorage.setItem(scopedKey(KEY.customers),JSON.stringify(customers));localStorage.setItem(scopedKey(KEY.purchases),JSON.stringify(purchases));localStorage.setItem(scopedKey(KEY.expenses),JSON.stringify(expenses));localStorage.setItem(scopedKey(KEY.settings),JSON.stringify(settings));}
+function switchDataScope(userId){const next=String(userId||"legacy");if(next===activeDataScope)return;activeDataScope=next;vehicleState={supported:false,enabled:false,visits:[],scope:""};vehicleAttempt=null;products=load(scopedKey(KEY.products),[]);sales=load(scopedKey(KEY.sales),[]);customers=load(scopedKey(KEY.customers),[]);purchases=load(scopedKey(KEY.purchases),[]);expenses=load(scopedKey(KEY.expenses),[]);settings=load(scopedKey(KEY.settings),{store:"My Store",branch:"Main Branch",currency:"LKR"});cart=[];saveAll();renderAll();}
+function money(n){return new Intl.NumberFormat("en-LK",{style:"currency",currency:settings.currency||"LKR",maximumFractionDigits:2}).format(Number(n)||0)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2600)}
+function id(){return crypto.randomUUID?crypto.randomUUID():"dp-"+Date.now()+"-"+Math.random().toString(16).slice(2)}
+function todaySales(){const today=new Date().toDateString();return sales.filter(s=>new Date(s.createdAt).toDateString()===today)}
+function cashierMode(){return cloud.role==="cashier";}
+function canManage(){return ["owner","admin"].includes(cloud.role);}
+function canCreateProduct(){return ["owner","admin","cashier"].includes(cloud.role);}
+function applyRole(){const restricted=["dashboard","customers","reports","settings"];document.querySelectorAll(".nav-btn").forEach(b=>{b.hidden=(cashierMode()&&restricted.includes(b.dataset.view))||(b.dataset.view==="settings"&&!canManage());});document.querySelectorAll("button[onclick*=openProductModal]").forEach(b=>{b.hidden=!canCreateProduct();});document.querySelectorAll("button[onclick*=editProduct],button[onclick*=adjustStock]").forEach(b=>{b.hidden=!canManage();});const cloudPanel=document.getElementById("adminCloudSettings");if(cloudPanel)cloudPanel.hidden=!canManage();document.querySelector(".profile-text b").textContent=session?.email||"Store user";document.querySelector(".profile-text small").textContent=cloud.role||"Not assigned";document.querySelector(".profile .avatar").textContent=(cloud.role||"U").slice(0,2).toUpperCase();if((cashierMode()&&restricted.includes(document.querySelector(".page.active")?.id.replace("page-","")))||(!canManage()&&document.querySelector(".page.active")?.id==="page-settings"))showPage("pos");}
+function showPage(name){if((cashierMode()&&["dashboard","customers","reports","settings"].includes(name))||(name==="settings"&&!canManage()))return toast("This page is not available to this account.");document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===name));const labels={dashboard:"Dashboard",pos:"Point of Sale",vehicles:"Vehicles",products:"Products",inventory:"Inventory",purchases:"Purchases",expenses:"Expenses",sales:"Sales",customers:"Customers",reports:"Reports",settings:"Settings"};document.getElementById("pageTitle").textContent=labels[name]||name;document.getElementById("crumb").textContent=labels[name]||name;document.getElementById("sidebar").classList.remove("open");renderAll();if(name==="pos")setTimeout(()=>document.getElementById("posSearch").focus(),50)}
+document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.view)));
+document.getElementById("menuBtn").addEventListener("click",()=>document.getElementById("sidebar").classList.toggle("open"));
+document.getElementById("dateBtn").addEventListener("click",()=>toast(new Date().toLocaleString()));
+function renderAll(){document.getElementById("storeLabel").textContent=settings.store;document.getElementById("branchLabel").textContent=settings.branch;renderDashboard();renderPOS();renderProducts();renderInventory();renderPurchases();renderExpenses();renderSales();renderCustomers();renderReports();renderSettings();updateNetwork();applyRole();renderVehicles()}
+function cashBalanceTotals(){const totalSales=sales.reduce((n,s)=>n+(Number(s.total)||0),0),totalPurchases=purchases.reduce((n,p)=>n+(Number(p.amount)||0),0),totalExpenses=expenses.reduce((n,e)=>n+(Number(e.amount)||0),0);return{totalSales,totalPurchases,totalExpenses,balance:totalSales-totalPurchases-totalExpenses}}
+function renderDashboard(){const ts=todaySales(),revenue=ts.reduce((a,s)=>a+s.total,0),units=products.reduce((a,p)=>a+p.stock,0),low=products.filter(p=>p.active&&p.stock<=10).length,cash=cashBalanceTotals();document.getElementById("statRevenue").textContent=money(revenue);document.getElementById("statTransactions").textContent=ts.length;document.getElementById("statStock").textContent=units.toLocaleString();document.getElementById("statLow").textContent=low;document.getElementById("statProductCount").textContent=products.filter(p=>p.active).length+" active products";document.getElementById("chartTotal").innerHTML=money(sales.reduce((a,s)=>a+s.total,0))+" <small>Recorded revenue</small>";document.getElementById("cashBalanceValue").textContent=money(cash.balance);document.getElementById("cashBalanceBreakdown").textContent="Sales "+money(cash.totalSales)+" − Purchases "+money(cash.totalPurchases)+" − Expenses "+money(cash.totalExpenses);
+const labels=[],values=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);labels.push(d.toLocaleDateString("en",{weekday:"short"}));values.push(sales.filter(s=>new Date(s.createdAt).toDateString()===d.toDateString()).reduce((a,s)=>a+s.total,0))}
+const max=Math.max(...values,1);document.getElementById("salesChart").innerHTML=values.map((v,i)=>`<div class="bar-col"><div class="bar ${i===6?"today":""}" style="height:${Math.max(3,v/max*100)}%"></div><span>${labels[i]}</span></div>`).join("");
+const recent=[...sales].sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,5);document.getElementById("recentSales").innerHTML=recent.length?tableSales(recent,false):emptyTable("No sales recorded yet","Completed transactions will appear here.");const pending=sales.filter(s=>s.status!=="synced").length+purchases.filter(p=>p.status!=="synced").length+expenses.filter(e=>e.status!=="synced").length;document.getElementById("syncStatusText").textContent=pending+" pending records";document.getElementById("syncStatusSub").textContent=pending?"Waiting for cloud synchronisation":(lastCloudSyncAt?"Auto refresh · last updated "+new Date(lastCloudSyncAt).toLocaleTimeString():"Auto refresh every 10 seconds");document.getElementById("syncProgress").style.width=pending?"38%":"100%";document.getElementById("syncHint").textContent=pending?"Pending changes will upload automatically when the cloud connection is available.":"Your cloud store is the main database. This device keeps a recovery cache.";document.getElementById("pendingBadge").style.display=pending?"inline":"none";document.getElementById("pendingBadge").textContent=pending}
+function renderPOS(){const cats=["All",...new Set(products.filter(p=>p.active).map(p=>p.category))];document.getElementById("categories").innerHTML=cats.map(c=>`<button class="${c===activeCategory?"active":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{activeCategory=b.dataset.cat;renderPOS()});const q=(document.getElementById("posSearch").value||"").trim().toLowerCase();const filtered=products.filter(p=>p.active&&(activeCategory==="All"||p.category===activeCategory)&&(!q||[p.name,p.sku,p.barcode].some(v=>(v||"").toLowerCase().includes(q))));document.getElementById("posProducts").innerHTML=filtered.map(p=>`<button class="product-card" ${p.stock<=0?"disabled":""} onclick="addToCart('${p.id}')"><div class="product-visual ${p.category.toLowerCase()}">${esc(p.name.split(" ").slice(0,2).map(x=>x[0]).join(""))}<span class="stock-tag">${p.stock} left</span></div><div class="product-info"><small>${esc(p.category)}</small><b>${esc(p.name)}</b><div class="product-price"><strong>${money(p.price)}</strong><span class="plus">＋</span></div></div></button>`).join("")||emptyTable("No products found","Try a different search or category.");renderCart()}
+document.getElementById("posSearch").addEventListener("input",renderPOS);
+document.getElementById("posSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){const q=e.target.value.trim().toLowerCase();const match=products.find(p=>p.active&&(p.barcode||"").toLowerCase()===q||p.sku.toLowerCase()===q);if(match){addToCart(match);e.target.value="";renderPOS()}}});
+function addToCart(pid){const p=products.find(x=>x.id===pid);if(!p||p.stock<=0)return toast("This product is out of stock.");const line=cart.find(x=>x.productId===pid);if(line){if(line.quantity>=p.stock)return toast("Not enough stock available.");line.quantity++}else cart.push({productId:pid,quantity:1});renderCart()}
+function changeQty(pid,n){const line=cart.find(x=>x.productId===pid),p=products.find(x=>x.id===pid);if(!line||!p)return;line.quantity=Math.max(0,Math.min(p.stock,line.quantity+n));cart=cart.filter(x=>x.quantity>0);renderCart()}
+function cartTotals(){const subtotal=cart.reduce((a,l)=>a+products.find(p=>p.id===l.productId).price*l.quantity,0);const discount=Math.max(0,Math.min(subtotal,Number(document.getElementById("discountInput")?.value)||0));return{subtotal,discount,total:subtotal-discount}}
+function renderCart(){const count=cart.reduce((a,l)=>a+l.quantity,0),{subtotal,discount,total}=cartTotals();document.getElementById("cartCount").textContent=count+" item"+(count===1?"":"s")+" in cart";document.getElementById("cartItems").innerHTML=cart.length?cart.map(l=>{const p=products.find(x=>x.id===l.productId);return `<div class="cart-line"><div class="cart-letter">${esc(p.name[0])}</div><div class="cart-main"><b>${esc(p.name)}</b><small>${money(p.price)} / ${esc(p.unit)}</small><div class="qty"><button onclick="changeQty('${p.id}',-1)">−</button><strong>${l.quantity}</strong><button onclick="changeQty('${p.id}',1)">＋</button></div></div><span class="line-total">${money(p.price*l.quantity)}</span></div>`}).join(""):`<div class="cart-empty"><div class="empty-ico">🛒</div><b>Your cart is empty</b><small>Select products to start a sale.</small></div>`;document.getElementById("cartSubtotal").textContent=money(subtotal);document.getElementById("cartDiscount").textContent=money(discount);document.getElementById("cartTotal").textContent=money(total);document.getElementById("checkoutTotal").textContent=money(total);document.getElementById("checkoutBtn").disabled=!cart.length||!vehicleReady()||!activeVehicles().length||vehicleActionBusy}
+document.getElementById("clearCart").onclick=()=>{cart=[];renderCart()};
+document.getElementById("checkoutBtn").onclick=()=>{if(!cart.length||!vehicleReady()||vehicleActionBusy)return toast("Sync and register a vehicle before billing.");if(!activeVehicles().length)return toast("Register a vehicle first.");document.getElementById("discountInput").value=0;document.getElementById("cashReceived").value="";populateSaleParty();document.getElementById("checkoutGrand").textContent=money(cartTotals().total);document.getElementById("changeDue").textContent=money(0);openModal("checkoutModal")};
+document.getElementById("discountInput").addEventListener("input",()=>{const t=cartTotals();document.getElementById("checkoutGrand").textContent=money(t.total);document.getElementById("changeDue").textContent=money(Math.max(0,(Number(document.getElementById("cashReceived").value)||0)-t.total))});
+document.getElementById("cashReceived").addEventListener("input",()=>{document.getElementById("changeDue").textContent=money(Math.max(0,(Number(document.getElementById("cashReceived").value)||0)-cartTotals().total))});
+document.getElementById("confirmSale").onclick=completeSale;
+async function completeSale(){if(!cart.length||vehicleActionBusy)return;if(!vehicleReady())return toast("Vehicle billing requires a connected, updated database.");const visit=activeVehicles().find(v=>v.id===document.getElementById("saleCustomer").value);if(!visit)return toast("Select a registered, available vehicle.");const {subtotal,discount,total}=cartTotals(),method=document.getElementById("paymentMethod").value,cash=Number(document.getElementById("cashReceived").value)||0;if(method==="Cash"&&cash>0&&cash<total)return toast("Cash received is less than the total.");for(const l of cart){const p=products.find(x=>x.id===l.productId);if(!p||p.stock<l.quantity)return toast("Stock changed. Please review the cart.")}const now=new Date(),saleId=id(),sale={id:saleId,receiptNo:"DP-"+now.getFullYear()+String(now.getMonth()+1).padStart(2,"0")+String(now.getDate()).padStart(2,"0")+"-"+saleId.slice(0,6).toUpperCase(),createdAt:now.toISOString(),items:cart.map(l=>{const p=products.find(x=>x.id===l.productId);return{productId:p.id,productName:p.name,sku:p.sku,quantity:l.quantity,unitPrice:p.price,costPrice:p.cost,lineTotal:p.price*l.quantity}}),subtotal,discount,tax:0,total,paymentMethod:method,cashReceived:cash,changeDue:Math.max(0,cash-total),customerId:null,vehicleVisitId:visit.id,vehicleNumber:visit.number,cashier:session?.email||"Store user",status:"pending"};return completeVehicleSale(sale)}
+function renderProducts(){const q=(document.getElementById("productSearch")?.value||"").toLowerCase();const rows=products.filter(p=>[p.name,p.sku,p.barcode].some(x=>(x||"").toLowerCase().includes(q)));document.getElementById("productCount").textContent=products.length+" products";document.getElementById("productsTable").innerHTML=rows.length?`<table><thead><tr><th>PRODUCT</th><th>SKU / BARCODE</th><th>CATEGORY</th><th>SELLING PRICE</th><th>STOCK</th><th>ACTION</th></tr></thead><tbody>${rows.map(p=>`<tr><td><div class="table-product"><span class="letter">${esc(p.name[0])}</span><b>${esc(p.name)}</b></div></td><td><span class="mono">${esc(p.sku)}</span><br><small class="muted">${esc(p.barcode||"—")}</small></td><td>${esc(p.category)}</td><td><b>${money(p.price)}</b></td><td>${p.stock} ${esc(p.unit)}</td><td>${canManage()?`<button class="btn ghost small" onclick="editProduct('${p.id}')">Edit</button>`:`<span class="badge">View only</span>`}</td></tr>`).join("")}</tbody></table>`:emptyTable("No products found","Add a product to your catalogue.") }
+document.getElementById("productSearch").addEventListener("input",renderProducts);
+function openProductModal(pid=null){if(!canCreateProduct())return toast("Product creation is not available for this account.");if(pid&&!canManage())return toast("Cashier accounts can add new products but cannot edit existing products.");editingProductId=pid;const p=pid?products.find(x=>x.id===pid):null,cashier=cashierMode();document.getElementById("productModalTitle").textContent=p?"Edit product":"Add product";document.getElementById("productModalHint").textContent=cashier?"Cashier can add a new catalogue item. Opening stock is set to zero; record stock through a purchase bill.":"Add or update a product in your store catalogue.";document.getElementById("pStockLabel").textContent=cashier?"Opening stock (Cashier: fixed at zero)":"Opening stock";for(const [idv,val] of Object.entries({pName:p?.name||"",pSku:p?.sku||"",pBarcode:p?.barcode||"",pCategory:p?.category||"Grocery",pUnit:p?.unit||"unit",pPrice:p?.price??"",pCost:p?.cost??"",pStock:cashier?0:(p?.stock??"")}))document.getElementById(idv).value=val;document.getElementById("pStock").disabled=cashier;openModal("productModal")}
+function editProduct(pid){if(!canManage())return toast("Only Admin can edit an existing product.");openProductModal(pid)}
+document.getElementById("saveProduct").onclick=()=>{if(!canCreateProduct())return toast("Product creation is not available for this account.");const cashier=cashierMode();if(cashier&&editingProductId)return toast("Cashier accounts can add new products only.");const name=document.getElementById("pName").value.trim(),sku=document.getElementById("pSku").value.trim(),price=Number(document.getElementById("pPrice").value);if(!name||!sku||price<=0)return toast("Enter product name, SKU and a valid price.");if(products.some(p=>String(p.sku||"").toLowerCase()===sku.toLowerCase()&&p.id!==editingProductId))return toast("That SKU already exists.");const old=products.find(p=>p.id===editingProductId),stock=cashier?0:Math.max(0,Number(document.getElementById("pStock").value)||0),cost=Math.max(0,Number(document.getElementById("pCost").value)||0);const product={id:old?.id||id(),name,sku,barcode:document.getElementById("pBarcode").value.trim(),category:document.getElementById("pCategory").value,unit:document.getElementById("pUnit").value,price,cost,stock,active:true,status:cashier?"pending":(old?.status||"pending"),cloudStockDirty:!cashier&&!!old&&(old.cloudStockDirty||Number(old.stock)!==stock),cloudPriceDirty:!cashier&&!!old&&(old.cloudPriceDirty||Number(old.price)!==price||Number(old.cost)!==cost)};if(old)products=products.map(p=>p.id===old.id?product:p);else products.push(product);saveAll();closeModal("productModal");renderAll();toast(old?"Product updated.":"Product added. Cashier-added products start with zero stock.");if(session&&navigator.onLine)syncCloudData({quiet:true})};
+function renderInventory(){const low=products.filter(p=>p.stock<=10);document.getElementById("invProducts").textContent=products.length;document.getElementById("invLow").textContent=low.length;document.getElementById("invUnits").textContent=products.reduce((a,p)=>a+p.stock,0).toLocaleString();document.getElementById("inventoryTable").innerHTML=products.length?`<table><thead><tr><th>PRODUCT</th><th>SKU</th><th>ON HAND</th><th>LEVEL</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>${products.map(p=>`<tr><td><div class="table-product"><span class="letter">${esc(p.name[0])}</span><b>${esc(p.name)}</b></div></td><td class="mono">${esc(p.sku)}</td><td><b>${p.stock}</b> ${esc(p.unit)}</td><td><div style="width:90px;height:5px;background:#eff1f6;border-radius:8px;overflow:hidden"><span style="display:block;height:100%;width:${Math.min(100,p.stock/60*100)}%;background:${p.stock<=10?"#dda24e":"#7b73dd"}"></span></div></td><td><span class="badge ${p.stock<=10?"warn":"ok"}">${p.stock<=10?"Low stock":"In stock"}</span></td><td><button class="btn ghost small" onclick="adjustStock('${p.id}')">Adjust</button></td></tr>`).join("")}</tbody></table>`:emptyTable("No inventory","Add products to start tracking stock.")}
+function adjustStock(pid){if(!canManage())return toast("Manual stock adjustment is not permitted.");const p=products.find(x=>x.id===pid);const val=prompt("Enter the new stock quantity for "+p.name,p.stock);if(val===null)return;const n=Number(val);if(!Number.isFinite(n)||n<0)return toast("Enter a valid stock quantity.");p.stock=n;p.cloudStockDirty=true;saveAll();renderAll();toast("Stock updated.");if(session&&navigator.onLine)syncCloudData({quiet:true})}
+function tableSales(rows,actions=true){return `<table><thead><tr><th>RECEIPT</th><th>DATE</th><th>ITEMS</th><th>PAYMENT</th><th>AMOUNT</th><th>SYNC</th>${actions?"<th></th>":""}</tr></thead><tbody>${rows.map(s=>`<tr><td><b style="color:#6c63d9">${esc(s.receiptNo)}</b></td><td>${new Date(s.createdAt).toLocaleDateString()}</td><td>${s.items.reduce((a,i)=>a+i.quantity,0)}</td><td>${esc(s.paymentMethod)}</td><td><b>${money(s.total)}</b></td><td><span class="badge ${s.status==="synced"?"ok":"warn"}">${s.status==="synced"?"Synced":"Pending"}</span></td>${actions?`<td><button class="btn ghost small" onclick="openSaleReceipt('${s.id}')">Receipt</button></td>`:""}</tr>`).join("")}</tbody></table>`}
+function getPurchaseItems(p){
+  if(Array.isArray(p.items))return p.items;
+  if(p.productId||p.productName)return [{productId:p.productId||null,productName:p.productName||"General purchase",sku:p.sku||"",quantity:p.quantity??null,unitCost:p.unitCost??null,lineTotal:Number(p.amount)||0}];
+  return [{productId:null,productName:p.notes||"General purchase",sku:"",quantity:null,unitCost:null,lineTotal:Number(p.amount)||0}];
+}
+function renderPurchases(){
+  const q=(document.getElementById("purchaseSearch")?.value||"").toLowerCase();
+  const rows=[...purchases].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).filter(p=>[p.supplier,p.invoiceNo,p.notes,...getPurchaseItems(p).map(i=>i.productName||i.description||"")].join(" ").toLowerCase().includes(q));
+  const total=purchases.reduce((n,p)=>n+(Number(p.amount)||0),0),month=purchases.filter(p=>(p.date||"").startsWith(monthValue())).reduce((n,p)=>n+(Number(p.amount)||0),0);
+  document.getElementById("purchaseTotal").textContent=money(total);document.getElementById("purchaseCount").textContent=purchases.length;document.getElementById("purchaseMonthTotal").textContent=money(month);
+  document.getElementById("purchasesTable").innerHTML=rows.length?`<table><thead><tr><th>DATE</th><th>SUPPLIER</th><th>INVOICE</th><th>ITEMS IN BILL</th><th>TOTAL QTY</th><th>BILL AMOUNT</th></tr></thead><tbody>${rows.map(p=>{const items=getPurchaseItems(p),qty=items.reduce((n,i)=>n+(Number(i.quantity)||0),0);return `<tr><td>${esc(p.date)}</td><td><b>${esc(p.supplier)}</b></td><td class="mono">${esc(p.invoiceNo||"—")}</td><td>${items.map(i=>`${esc(i.productName||i.description||"Item")}${i.quantity?` × ${esc(i.quantity)}`:""}${i.unitCost!=null?`<small class="muted" style="display:block">Buy ${money(i.unitCost)} · Sell ${i.sellingPrice!=null?money(i.sellingPrice):"—"}</small>`:""}`).join("<br>")}</td><td>${qty||"—"}</td><td class="record-total">${money(p.amount)}</td></tr>`}).join("")}</tbody></table>`:emptyTable("No purchases recorded","Add your first purchase bill to see it here.");
+}
+document.getElementById("purchaseSearch").addEventListener("input",renderPurchases);
+function purchaseProductOptions(){return products.filter(p=>p.active)}
+function closePurchaseSuggestions(exceptRow=null){document.querySelectorAll('#purchaseLines .purchase-suggestions').forEach(box=>{if(!exceptRow||box.closest('.purchase-line-row')!==exceptRow)box.classList.remove('show')})}
+function purchaseMatches(query){const q=String(query||'').trim().toLowerCase();if(!q)return [];return purchaseProductOptions().filter(p=>[p.name,p.sku,p.barcode].some(v=>String(v||'').toLowerCase().includes(q))).slice(0,10)}
+function setPurchaseLineProduct(row,product){row.dataset.productId=product.id;const search=row.querySelector('.purchase-item-search');search.value=product.name;row.querySelector('.purchase-item-selected').textContent=`Selected · ${product.sku}${product.barcode?' · '+product.barcode:''}`;row.querySelector('.purchase-line-cost').value=Number(product.cost||0)||'';row.querySelector('.purchase-line-selling').value=Number(product.price||0)||'';row.querySelector('.purchase-suggestions').classList.remove('show');updatePurchaseBillTotal()}
+function openPurchaseNewProductModal(row){
+  const searchValue=row.querySelector('.purchase-item-search').value.trim();
+  const costValue=row.querySelector('.purchase-line-cost').value;
+  document.getElementById('pnName').value='';document.getElementById('pnSku').value='';document.getElementById('pnBarcode').value='';document.getElementById('pnCategory').value='Grocery';document.getElementById('pnUnit').value='unit';document.getElementById('pnCost').value=costValue||'';document.getElementById('pnPrice').value=row.querySelector('.purchase-line-selling').value||'';
+  if(/^\d{8,14}$/.test(searchValue))document.getElementById('pnBarcode').value=searchValue;
+  else if(/^\S+$/.test(searchValue)&&/[a-z]/i.test(searchValue)&&/\d/.test(searchValue))document.getElementById('pnSku').value=searchValue;
+  else document.getElementById('pnName').value=searchValue;
+  row.dataset.awaitingNewProduct='1';window.purchaseNewProductTarget=row;closePurchaseSuggestions(row);openModal('purchaseNewProductModal');
+  setTimeout(()=>{const first=document.getElementById('pnName').value?'pnSku':'pnName';document.getElementById(first).focus()},80);
+}
+function renderPurchaseSuggestions(row){
+  const search=row.querySelector('.purchase-item-search'),box=row.querySelector('.purchase-suggestions'),query=search.value.trim(),matches=purchaseMatches(query);
+  if(!query){box.innerHTML='<div class="purchase-no-match">Type item name, item code or barcode to search.</div>';box.classList.add('show');return}
+  box.innerHTML=(matches.length?matches.map(p=>`<button type="button" class="purchase-suggestion" data-purchase-product="${esc(p.id)}"><span><b>${esc(p.name)}</b><small>Code: ${esc(p.sku||'—')} · Barcode: ${esc(p.barcode||'—')}</small></span><strong>${money(p.price)}</strong></button>`).join(''):`<div class="purchase-no-match">No matching item found for “${esc(query)}”.</div>`)+`<button type="button" class="purchase-add-new">＋ Add “${esc(query)}” as a new item</button>`;
+  box.classList.add('show');
+  box.querySelectorAll('[data-purchase-product]').forEach(button=>button.addEventListener('click',()=>{const product=products.find(p=>p.id===button.dataset.purchaseProduct);if(product)setPurchaseLineProduct(row,product)}));
+  box.querySelector('.purchase-add-new').addEventListener('click',()=>openPurchaseNewProductModal(row));
+}
+function addPurchaseLine(){
+  const row=document.createElement('div');row.className='purchase-line-row';row.dataset.productId='';
+  row.innerHTML=`<div class="purchase-item-select"><input class="purchase-item-search" type="text" placeholder="Search name, code or barcode…" autocomplete="off" aria-label="Search item by name, code or barcode"><div class="purchase-item-selected"></div><div class="purchase-suggestions"></div></div><div class="field purchase-line-qty-wrap"><label>Quantity</label><input class="purchase-line-qty" type="number" min="0.001" step="0.001" value="1" aria-label="Quantity"></div><div class="field purchase-line-cost-wrap"><label>Purchase cost</label><input class="purchase-line-cost" type="number" min="0.01" step=".01" placeholder="Purchase cost" aria-label="Purchase cost"></div><div class="field purchase-line-selling-wrap"><label>Selling price</label><input class="purchase-line-selling" type="number" min="0.01" step=".01" placeholder="Selling price" aria-label="Selling price"></div><div class="purchase-line-total">${money(0)}</div><button class="remove-purchase-line" type="button" title="Remove item" aria-label="Remove item">×</button>`;
+  const search=row.querySelector('.purchase-item-search'),qty=row.querySelector('.purchase-line-qty'),cost=row.querySelector('.purchase-line-cost'),selling=row.querySelector('.purchase-line-selling');
+  search.addEventListener('focus',()=>renderPurchaseSuggestions(row));
+  search.addEventListener('input',()=>{row.dataset.productId='';row.querySelector('.purchase-item-selected').textContent='';cost.value='';selling.value='';updatePurchaseBillTotal();renderPurchaseSuggestions(row);});
+  search.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();const q=search.value.trim().toLowerCase(),matches=purchaseMatches(q),exact=products.find(p=>[p.name,p.sku,p.barcode].some(v=>String(v||'').toLowerCase()===q));if(exact)setPurchaseLineProduct(row,exact);else if(!matches.length)openPurchaseNewProductModal(row);else renderPurchaseSuggestions(row)}else if(event.key==='Escape'){row.querySelector('.purchase-suggestions').classList.remove('show')}});
+  [qty,cost,selling].forEach(el=>el.addEventListener('input',updatePurchaseBillTotal));
+  row.querySelector('.remove-purchase-line').addEventListener('click',()=>{row.remove();if(!document.querySelector('#purchaseLines .purchase-line-row'))addPurchaseLine();updatePurchaseBillTotal()});
+  document.getElementById('purchaseLines').appendChild(row);updatePurchaseBillTotal();
+}
+document.addEventListener('click',event=>{if(!event.target.closest('.purchase-item-select'))closePurchaseSuggestions()});
+function updatePurchaseBillTotal(){
+  let total=0;document.querySelectorAll('#purchaseLines .purchase-line-row').forEach(row=>{const qty=Number(row.querySelector('.purchase-line-qty').value)||0,cost=Number(row.querySelector('.purchase-line-cost').value)||0,line=Math.max(0,qty*cost);total+=line;row.querySelector('.purchase-line-total').textContent=money(line)});
+  document.getElementById('purchaseBillTotal').textContent=money(total);return total;
+}
+function openPurchaseModal(){
+  document.getElementById('purchaseDate').value=todayDateValue();document.getElementById('purchaseSupplier').value='';document.getElementById('purchaseInvoice').value='';document.getElementById('purchaseNotes').value='';document.getElementById('purchaseLines').innerHTML='';addPurchaseLine();openModal('purchaseModal');
+}
+document.getElementById('addPurchaseLine').addEventListener('click',addPurchaseLine);
+document.getElementById('savePurchaseNewProduct').addEventListener('click',()=>{
+  const name=document.getElementById('pnName').value.trim(),sku=document.getElementById('pnSku').value.trim(),barcode=document.getElementById('pnBarcode').value.trim(),cost=Number(document.getElementById('pnCost').value)||0,price=Number(document.getElementById('pnPrice').value)||0,target=window.purchaseNewProductTarget;
+  if(!target||!document.getElementById('purchaseModal').classList.contains('show'))return toast('Purchase bill is no longer open.');
+  if(!name||!sku||cost<=0||price<=0)return toast('Enter item name, item code, purchase cost and selling price.');
+  if(products.some(p=>String(p.sku||'').toLowerCase()===sku.toLowerCase()))return toast('This item code already exists. Search and select that item instead.');
+  if(barcode&&products.some(p=>String(p.barcode||'').toLowerCase()===barcode.toLowerCase()))return toast('This barcode already exists. Search and select that item instead.');
+  const product={id:id(),name,sku,barcode,category:document.getElementById('pnCategory').value,unit:document.getElementById('pnUnit').value,price,cost,stock:0,active:true,status:"pending"};products.push(product);saveAll();setPurchaseLineProduct(target,product);closeModal('purchaseNewProductModal');window.purchaseNewProductTarget=null;toast('New item added to catalogue and purchase bill.');
+});
+document.getElementById('savePurchase').onclick=()=>{
+  const date=document.getElementById('purchaseDate').value,supplier=document.getElementById('purchaseSupplier').value.trim(),invoiceNo=document.getElementById('purchaseInvoice').value.trim(),notes=document.getElementById('purchaseNotes').value.trim();
+  if(!date||!supplier)return toast('Enter the purchase date and supplier.');
+  const lineRows=[...document.querySelectorAll('#purchaseLines .purchase-line-row')];if(!lineRows.length)return toast('Add at least one item to this bill.');
+  const items=[];
+  for(let index=0;index<lineRows.length;index++){
+    const row=lineRows[index],productId=row.dataset.productId||null,product=productId?products.find(p=>p.id===productId):null,quantity=Number(row.querySelector('.purchase-line-qty').value)||0,unitCost=Number(row.querySelector('.purchase-line-cost').value)||0,sellingPrice=Number(row.querySelector('.purchase-line-selling').value)||0;
+    if(!product)return toast(`Item ${index+1}: search and select an item, or add it as a new item.`);
+    if(quantity<=0||unitCost<=0||sellingPrice<=0)return toast(`Item ${index+1}: enter a valid quantity, purchase cost and selling price.`);
+    items.push({productId,productName:product.name,sku:product.sku||'',barcode:product.barcode||'',category:product.category,unit:product.unit,quantity,unitCost,sellingPrice,lineTotal:Number((quantity*unitCost).toFixed(2))});
+  }
+  const amount=Number(items.reduce((sum,item)=>sum+item.lineTotal,0).toFixed(2));if(amount<=0)return toast('Purchase bill total must be greater than zero.');
+  for(const item of items){const product=products.find(p=>p.id===item.productId);if(!product)continue;const oldStock=Number(product.stock)||0,oldCost=Number(product.cost)||0,newStock=oldStock+item.quantity;product.cost=newStock>0?Number(((oldStock*oldCost+item.quantity*item.unitCost)/newStock).toFixed(2)):item.unitCost;product.price=item.sellingPrice;product.stock=newStock;}
+  purchases.push({id:id(),date,supplier,invoiceNo,items,amount,notes,createdAt:new Date().toISOString(),status:"pending"});saveAll();closeModal('purchaseModal');renderAll();toast(`Purchase bill saved with ${items.length} item${items.length===1?'':'s'}. Stock and selling prices updated.`);if(session&&navigator.onLine)syncCloudData({quiet:true});
+};
+function renderExpenses(){const q=(document.getElementById("expenseSearch")?.value||"").toLowerCase();const rows=[...expenses].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).filter(e=>[e.category,e.description,e.reference].join(" ").toLowerCase().includes(q));const total=expenses.reduce((n,e)=>n+(Number(e.amount)||0),0),month=expenses.filter(e=>(e.date||"").startsWith(monthValue())).reduce((n,e)=>n+(Number(e.amount)||0),0);document.getElementById("expenseTotal").textContent=money(total);document.getElementById("expenseCount").textContent=expenses.length;document.getElementById("expenseMonthTotal").textContent=money(month);document.getElementById("expensesTable").innerHTML=rows.length?`<table><thead><tr><th>DATE</th><th>CATEGORY</th><th>DESCRIPTION</th><th>REFERENCE</th><th>AMOUNT</th></tr></thead><tbody>${rows.map(e=>`<tr><td>${esc(e.date)}</td><td><span class="badge warn">${esc(e.category)}</span></td><td>${esc(e.description||"—")}</td><td class="mono">${esc(e.reference||"—")}</td><td class="record-total">${money(e.amount)}</td></tr>`).join("")}</tbody></table>`:emptyTable("No expenses recorded","Add your first business expense to see it here.")}
+document.getElementById("expenseSearch").addEventListener("input",renderExpenses);
+function openExpenseModal(){document.getElementById("expenseDate").value=todayDateValue();document.getElementById("expenseCategory").value="Rent";document.getElementById("expenseDescription").value="";document.getElementById("expenseAmount").value="";document.getElementById("expenseReference").value="";openModal("expenseModal")}
+document.getElementById("saveExpense").onclick=()=>{const date=document.getElementById("expenseDate").value,category=document.getElementById("expenseCategory").value,amount=Number(document.getElementById("expenseAmount").value)||0;if(!date||amount<=0)return toast("Enter an expense date and a valid amount.");expenses.push({id:id(),date,category,description:document.getElementById("expenseDescription").value.trim(),amount,reference:document.getElementById("expenseReference").value.trim(),createdAt:new Date().toISOString(),status:"pending"});saveAll();closeModal("expenseModal");renderAll();toast("Expense saved.");if(session&&navigator.onLine)syncCloudData({quiet:true})};
+
+function renderSales(){const q=(document.getElementById("salesSearch")?.value||"").toLowerCase();const rows=[...sales].sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).filter(s=>[s.receiptNo,s.vehicleNumber||""].join(" ").toLowerCase().includes(q));document.getElementById("salesCount").textContent=sales.length+" transactions";document.getElementById("salesTable").innerHTML=rows.length?tableSales(rows):emptyTable("No sales found","Completed sales will appear here.")}
+document.getElementById("salesSearch").addEventListener("input",renderSales);
+function renderCustomers(){const q=(document.getElementById("customerSearch")?.value||"").toLowerCase(),rows=customers.filter(c=>(c.name+" "+c.phone).toLowerCase().includes(q));document.getElementById("customerCount").textContent=customers.length+" customers";document.getElementById("customersTable").innerHTML=rows.length?`<table><thead><tr><th>CUSTOMER</th><th>PHONE</th><th>VISITS</th><th>LIFETIME SPEND</th></tr></thead><tbody>${rows.map(c=>`<tr><td><div class="table-product"><span class="letter">${esc(c.name.split(" ").map(x=>x[0]).join("").slice(0,2))}</span><b>${esc(c.name)}</b></div></td><td>${esc(c.phone||"—")}</td><td>${c.visits||0}</td><td><b>${money(c.totalSpent||0)}</b></td></tr>`).join("")}</tbody></table>`:emptyTable("No customers found","Add a customer to start a customer list.")}
+document.getElementById("customerSearch").addEventListener("input",renderCustomers);
+function openCustomerModal(){if(!canManage())return toast("Customer management is not permitted.");["cName","cPhone","cEmail"].forEach(x=>document.getElementById(x).value="");openModal("customerModal")}
+document.getElementById("saveCustomer").onclick=()=>{if(!canManage())return toast("Customer management is not permitted.");const name=document.getElementById("cName").value.trim();if(!name)return toast("Customer name is required.");customers.push({id:id(),name,phone:document.getElementById("cPhone").value.trim(),email:document.getElementById("cEmail").value.trim(),visits:0,totalSpent:0});saveAll();closeModal("customerModal");renderAll();toast("Customer saved.");if(session&&navigator.onLine)syncCloudData({quiet:true})};
+function todayDateValue(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function monthValue(){return todayDateValue().slice(0,7)}
+function localDateKey(value){if(!value)return "";if(/^\d{4}-\d{2}-\d{2}$/.test(String(value)))return String(value);const d=new Date(value);if(Number.isNaN(d.getTime()))return "";return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function sumSalesForDate(date){return sales.filter(s=>localDateKey(s.createdAt)===date).reduce((n,s)=>n+(Number(s.total)||0),0)}
+function sumPurchasesForDate(date){return purchases.filter(p=>p.date===date).reduce((n,p)=>n+(Number(p.amount)||0),0)}
+function sumExpensesForDate(date){return expenses.filter(e=>e.date===date).reduce((n,e)=>n+(Number(e.amount)||0),0)}
+function sumSalesForMonth(month){return sales.filter(s=>localDateKey(s.createdAt).startsWith(month)).reduce((n,s)=>n+(Number(s.total)||0),0)}
+function sumPurchasesForMonth(month){return purchases.filter(p=>(p.date||"").startsWith(month)).reduce((n,p)=>n+(Number(p.amount)||0),0)}
+function sumExpensesForMonth(month){return expenses.filter(e=>(e.date||"").startsWith(month)).reduce((n,e)=>n+(Number(e.amount)||0),0)}
+function itemUnitCost(item){const saved=Number(item.costPrice??item.cost_price);if(Number.isFinite(saved)&&saved>0)return saved;const product=products.find(p=>String(p.id)===String(item.productId??item.product_id));return Number(product?.cost)||0}
+function saleCOGS(sale){return (sale.items||[]).reduce((n,item)=>n+itemUnitCost(item)*(Number(item.quantity)||0),0)}
+function sumCOGSForDate(date){return sales.filter(s=>localDateKey(s.createdAt)===date).reduce((n,s)=>n+saleCOGS(s),0)}
+function sumCOGSForMonth(month){return sales.filter(s=>localDateKey(s.createdAt).startsWith(month)).reduce((n,s)=>n+saleCOGS(s),0)}
+function renderReports(){const dayInput=document.getElementById("dailyDate"),monthInput=document.getElementById("monthlyMonth");if(!dayInput.value)dayInput.value=todayDateValue();if(!monthInput.value)monthInput.value=monthValue();const d=dayInput.value,m=monthInput.value,ds=sumSalesForDate(d),dc=sumCOGSForDate(d),de=sumExpensesForDate(d),ms=sumSalesForMonth(m),mc=sumCOGSForMonth(m),me=sumExpensesForMonth(m),cash=cashBalanceTotals();document.getElementById("dailySales").textContent=money(ds);document.getElementById("dailyCogs").textContent=money(dc);document.getElementById("dailyGrossProfit").textContent=money(ds-dc);document.getElementById("dailyExpenses").textContent=money(de);document.getElementById("dailyProfit").textContent=money(ds-dc-de);document.getElementById("monthlySales").textContent=money(ms);document.getElementById("monthlyCogs").textContent=money(mc);document.getElementById("monthlyGrossProfit").textContent=money(ms-mc);document.getElementById("monthlyExpenses").textContent=money(me);document.getElementById("monthlyProfit").textContent=money(ms-mc-me);const cashPanel=document.getElementById("reportCashBalance");if(cashPanel){document.getElementById("reportCashSales").textContent=money(cash.totalSales);document.getElementById("reportCashPurchases").textContent=money(cash.totalPurchases);document.getElementById("reportCashExpenses").textContent=money(cash.totalExpenses);document.getElementById("reportCashValue").textContent=money(cash.balance)}}
+document.getElementById("dailyDate").addEventListener("change",renderReports);document.getElementById("monthlyMonth").addEventListener("change",renderReports);
+function renderSettings(){
+  const cloudAdminSettings=document.getElementById("adminCloudSettings");if(cloudAdminSettings)cloudAdminSettings.hidden=!canManage();
+  document.getElementById("settingStore").value=settings.store;
+  document.getElementById("settingBranch").value=settings.branch;
+  document.getElementById("settingCurrency").value=settings.currency;
+  document.getElementById("cloudUrl").value=cloud.url;
+  document.getElementById("cloudKey").value=cloud.key;
+  document.getElementById("businessId").textContent=cloud.businessId||"Created after sign-in";
+  document.getElementById("branchId").textContent=cloud.branchId||"Created after sign-in";
+  document.getElementById("cloudStatus").textContent=session?"Signed in · "+(cloudConnected?"Cloud online":"Connecting / offline"):"Sign-in required";
+  const pending=sales.filter(x=>x.status!=="synced").length+purchases.filter(x=>x.status!=="synced").length+expenses.filter(x=>x.status!=="synced").length;
+  document.getElementById("cloudQueue").textContent=String(pending);
+  document.getElementById("pendingSalesSetting").textContent=String(pending);
+  document.getElementById("deviceStatus").textContent=navigator.onLine?"Online":"Offline";
+  document.getElementById("cloudMessage").textContent=session?"Cloud account: "+(session.email||"authenticated user")+". Data is synchronized with this branch.":"Sign in to load your store data from Supabase.";
+}
+document.getElementById("saveStore").onclick=async()=>{if(!canManage())return toast("Store settings are not permitted.");
+  const wantedStore=document.getElementById("settingStore").value.trim()||"My Store",wantedBranch=document.getElementById("settingBranch").value.trim()||"Main Branch";
+  settings={store:wantedStore,branch:wantedBranch,currency:document.getElementById("settingCurrency").value};
+  saveAll();renderAll();toast("Store profile saved locally.");
+  if(session&&navigator.onLine){try{await ensureCloudStore();await cloudRpc("update_store_profile",{p_business_id:cloud.businessId,p_branch_id:cloud.branchId,p_store_name:wantedStore,p_branch_name:wantedBranch});settings.store=wantedStore;settings.branch=wantedBranch;saveAll();renderAll();setCloudMessage("Store profile updated in Supabase.");}catch(e){setCloudMessage(e.message);}}
+};
+document.getElementById("saveCloud").onclick=()=>{if(!canManage())return toast("Cloud settings are not permitted.");
+  cloud.url=document.getElementById("cloudUrl").value.trim().replace(/\/$/,"");
+  cloud.key=document.getElementById("cloudKey").value.trim();
+  localStorage.setItem(KEY.cloud,JSON.stringify(cloud));renderSettings();toast("Supabase connection details saved.");
+};
+function setCloudMessage(message){const el=document.getElementById("cloudMessage");if(el)el.textContent=canManage()?String(message||""):(message?"Cloud service status is managed by your administrator.":"");}
+async function cloudRequest(path,options={}){
+  if(!cloud.url||!cloud.key)throw new Error("Supabase URL and publishable key are required.");
+  const headers={"apikey":cloud.key,"Content-Type":"application/json",...(options.headers||{})};
+  if(session?.access_token&&(!path.startsWith("/auth/v1/")||path.startsWith("/auth/v1/logout")))headers.Authorization="Bearer "+session.access_token;
+  const res=await fetch(cloud.url+path,{...options,headers});
+  const body=await res.text();let data;
+  try{data=body?JSON.parse(body):null}catch{data=body}
+  if(!res.ok)throw new Error(data?.message||data?.msg||data?.error_description||data?.details||data?.hint||(typeof data==="string"?data:"Supabase request failed: "+res.status));
+  return data;
+}
+async function cloudRpc(name,args={}){
+  return cloudRequest("/rest/v1/rpc/"+encodeURIComponent(name),{method:"POST",body:JSON.stringify(args)});
+}
+async function testCloudConnection(){
+  try{
+    const res=await fetch(cloud.url+"/auth/v1/health",{headers:{"apikey":cloud.key}});
+    if(!res.ok)throw new Error("Project health check returned HTTP "+res.status);
+    setCloudMessage("Supabase project is reachable. Next, run Dynamic_POS_Supabase_Setup.sql in SQL Editor.");
+    toast("Supabase project reachable.");
+  }catch(e){setCloudMessage(e.message);toast("Connection test failed: "+e.message);}
+}
+document.getElementById("testCloud").onclick=testCloudConnection;
+function setGateMessage(message){const el=document.getElementById("gateMessage");if(el)el.textContent=cloud.role==="cashier"?"Unable to connect. Please check your login or contact your administrator.":String(message||"");}
+function showAuthGate(message){document.getElementById("authGate").classList.remove("hidden");if(message)setGateMessage(message);}
+function hideAuthGate(){document.getElementById("authGate").classList.add("hidden");}
+function storeSession(result){
+  const userId=result.user?.id||session?.user_id||"";
+  if(!userId)throw new Error("Supabase did not return a user ID. Please sign in again.");
+  const previousUserId=cloud.userId||session?.user_id||"";
+  if(previousUserId&&previousUserId!==userId){cloud.businessId="";cloud.branchId="";cloud.initialImportDone=false;cloud.role="";}
+  switchDataScope(userId);
+  cloud.userId=userId;
+  localStorage.setItem(KEY.cloud,JSON.stringify(cloud));
+  session={access_token:result.access_token,refresh_token:result.refresh_token,expires_at:Date.now()+(result.expires_in||3600)*1000,user_id:userId,email:result.user?.email||session?.email||""};
+  localStorage.setItem(KEY.session,JSON.stringify(session));
+}
+async function finishCloudAuthentication(result){
+  storeSession(result);renderSettings();setGateMessage("Signed in. Connecting to your cloud store…");
+  try{
+    await ensureCloudStore();
+    const synced=await syncCloudData({quiet:true});
+    if(!synced)throw new Error("The cloud database could not be loaded. Check that the SQL setup has been run and try again.");
+    hideAuthGate();startCloudRefresh();renderAll();setGateMessage("Cloud connection ready.");toast("Dynamic POS connected to your cloud store.");
+  }catch(error){showAuthGate(canManage()?error.message:"Unable to connect to the store. Please contact your administrator.");setCloudMessage(error.message);session=null;cloud.role="";cloudConnected=false;localStorage.removeItem(KEY.session);localStorage.setItem(KEY.cloud,JSON.stringify(cloud));if(cloudRefreshTimer)clearInterval(cloudRefreshTimer);}
+}
+async function performCloudSignIn(email,password){
+  if(!email||!password)throw new Error("Enter your email and password.");
+  const result=await cloudRequest("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email,password})});
+  await finishCloudAuthentication(result);
+}
+document.getElementById("gateSignIn").onclick=async()=>{try{document.getElementById("gateSignIn").disabled=true;await performCloudSignIn(document.getElementById("gateEmail").value.trim(),document.getElementById("gatePassword").value);}catch(e){const message=cloud.role==="cashier"?"Sign-in failed. Please contact your administrator.":e.message;setGateMessage(message);toast(message);}finally{document.getElementById("gateSignIn").disabled=false;}};
+document.getElementById("gatePassword").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("gateSignIn").click();});
+document.getElementById("cloudLogin").onclick=async()=>{try{await performCloudSignIn(document.getElementById("cloudEmail").value.trim(),document.getElementById("cloudPassword").value);}catch(e){const message=canManage()?e.message:"Sign-in failed. Please contact your administrator.";setCloudMessage(message);toast(message);}};
+document.getElementById("topLogout").onclick=()=>document.getElementById("cloudLogout").click();
+document.getElementById("cloudLogout").onclick=async()=>{try{if(session?.access_token)await cloudRequest("/auth/v1/logout",{method:"POST"});}catch(_){}session=null;cloud.role="";cloudConnected=false;localStorage.removeItem(KEY.session);localStorage.setItem(KEY.cloud,JSON.stringify(cloud));if(cloudRefreshTimer)clearInterval(cloudRefreshTimer);vehicleState={supported:false,enabled:false,visits:[],scope:""};vehicleAttempt=null;showAuthGate("You have signed out. Sign in to reconnect to your store.");renderSettings();};
+async function refreshCloudSession(){
+  if(!session?.refresh_token)return false;
+  try{
+    const r=await cloudRequest("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:JSON.stringify({refresh_token:session.refresh_token})});
+    storeSession(r);return true;
+  }catch(e){session=null;localStorage.removeItem(KEY.session);return false;}
+}
+async function ensureCloudStore(){
+  if(!session?.access_token||!session?.user_id)throw new Error("Sign in to Supabase first.");
+  if(cloud.userId&&cloud.userId!==session.user_id)throw new Error("This browser is connected to a different account. Sign out and sign in again.");
+  if(session.expires_at<Date.now()+60000&&!await refreshCloudSession())throw new Error("Your session expired. Please sign in again.");
+  let result;try{result=await cloudRpc("setup_my_store",{p_store_name:settings.store||"My Store",p_branch_name:settings.branch||"Main Branch"});}catch(error){if(/POS_(ROLE|ADMIN)_REQUIRED/.test(error.message)){cloud.role="";session=null;localStorage.removeItem(KEY.session);localStorage.setItem(KEY.cloud,JSON.stringify(cloud));showAuthGate(error.message);if(cloudRefreshTimer)clearInterval(cloudRefreshTimer);}throw error;}
+  if(!["owner","admin","cashier"].includes(result?.role)||!result.businessId||!result.branchId)throw new Error("POS_ROLE_REQUIRED: Apply the updated role SQL and assign an account.");
+  cloud.role=result.role;cloud.businessId=result.businessId;cloud.branchId=result.branchId;cloud.userId=session.user_id;
+  if(result.storeName)settings.store=result.storeName;
+  if(result.branchName)settings.branch=result.branchName;
+  localStorage.setItem(KEY.cloud,JSON.stringify(cloud));saveAll();renderSettings();
+  return result;
+}
+function isDemoProduct(p){return String(p.id||"").startsWith("demo-");}
+function isDemoCustomer(c){return String(c.id||"").startsWith("C-");}
+function pendingPurchaseQuantity(productId){
+  return purchases.filter(p=>p.status!=="synced").reduce((n,p)=>n+getPurchaseItems(p).filter(i=>i.productId===productId).reduce((a,i)=>a+(Number(i.quantity)||0),0),0);
+}
+function pendingSaleQuantity(productId){
+  return sales.filter(s=>s.status!=="synced").reduce((n,s)=>n+(s.items||[]).filter(i=>i.productId===productId).reduce((a,i)=>a+(Number(i.quantity)||0),0),0);
+}
+function productCloudPayload(p,firstImport){
+  let baseline=Number(p.stock)||0;
+  if(!firstImport)baseline=Math.max(0,baseline-pendingPurchaseQuantity(p.id)+pendingSaleQuantity(p.id));
+  return {id:String(p.id),name:p.name,sku:p.sku,barcode:p.barcode||null,category:p.category||"Other",unit:p.unit||"unit",price:Number(p.price)||0,cost:Number(p.cost)||0,stock:baseline,active:p.active!==false};
+}
+function cloudPurchasePayload(p){
+  return {id:String(p.id),date:p.date,supplier:p.supplier||"Supplier",invoice_no:p.invoiceNo||null,amount:Number(p.amount)||0,notes:p.notes||null,created_at:p.createdAt||new Date((p.date||todayDateValue())+"T12:00:00").toISOString(),
+    items:getPurchaseItems(p).map(i=>({product_id:(i.productId&&!String(i.productId).startsWith("demo-"))?String(i.productId):null,product_name:i.productName||i.description||"Item",sku:i.sku||null,barcode:i.barcode||null,category:i.category||products.find(p=>p.id===i.productId)?.category||"Other",unit:i.unit||products.find(p=>p.id===i.productId)?.unit||"unit",quantity:Number(i.quantity)||1,unit_cost:Number(i.unitCost)||0,selling_price:Number(i.sellingPrice)||0,line_total:Number(i.lineTotal??((Number(i.quantity)||1)*(Number(i.unitCost)||0)))||0}))};
+}
+function cloudSalePayload(s){
+  return {id:String(s.id),receipt_no:s.receiptNo,created_at:s.createdAt,subtotal:Number(s.subtotal)||0,discount:Number(s.discount)||0,tax:Number(s.tax)||0,total:Number(s.total)||0,payment_method:s.paymentMethod||"Cash",cashier_name:s.cashier||"Store Admin",customer_id:s.customerId||null,vehicle_visit_id:s.vehicleVisitId||null,
+    items:(s.items||[]).map(i=>({product_id:(i.productId&&!String(i.productId).startsWith("demo-"))?String(i.productId):null,product_name:i.productName||"Item",sku:i.sku||null,quantity:Number(i.quantity)||1,unit_price:Number(i.unitPrice)||0,cost_price:Number(i.costPrice)||0,line_total:Number(i.lineTotal)||0}))};
+}
+function mergeRemoteRows(localRows,remoteRows,keepLocal=()=>false){
+  const map=new Map((remoteRows||[]).map(row=>[String(row.id),row]));
+  for(const row of localRows||[]){const key=String(row.id);if(!map.has(key)&&keepLocal(row))map.set(key,row);}
+  return [...map.values()];
+}
+async function syncCloudData({quiet=false}={}){
+  if(cloudSyncBusy||vehicleActionBusy)return;
+  if(!navigator.onLine){if(!quiet)toast("Offline. Changes remain saved on this device.");return;}
+  if(!session?.access_token){if(!quiet)toast("Sign in to Supabase first.");return;}
+  cloudSyncBusy=true;
+  try{
+    if(session.expires_at<Date.now()+60000&&!await refreshCloudSession())throw new Error("Session expired. Sign in again.");
+    await ensureCloudStore();
+    const remoteBefore=await cloudRpc("get_dynamic_pos_data",{p_business_id:cloud.businessId,p_branch_id:cloud.branchId});
+    applyVehicleSnapshot(remoteBefore);
+    const hasRemoteData=(remoteBefore.products||[]).length+(remoteBefore.sales||[]).length+(remoteBefore.purchases||[]).length+(remoteBefore.expenses||[]).length+(remoteBefore.customers||[]).length>0;
+    const firstImport=!cashierMode()&&!hasRemoteData;
+    if(firstImport){
+      // This is the first cloud import for this account. Include the current device's
+      // existing transaction history once; stock is imported as a snapshot below.
+      sales.forEach(x=>x.status="pending");purchases.forEach(x=>x.status="pending");expenses.forEach(x=>x.status="pending");saveAll();
+    }
+
+    // 1. Catalogue first, so sale and purchase line items can safely reference products.
+    for(const p of products.filter(x=>!isDemoProduct(x))){
+      // Cashiers may only create a brand-new catalogue item. The database RPC
+      // rejects edits to existing items and forces the new item's stock to zero.
+      if(cashierMode()&&p.status!=="pending")continue;
+      await cloudRpc("sync_product",{p_business_id:cloud.businessId,p_branch_id:cloud.branchId,p_product:productCloudPayload(p,firstImport)});
+      if(cashierMode()||p.status==="pending"){p.status="synced";saveAll();}
+    }
+    // 2. Customer master records.
+    if(!cashierMode())for(const c of customers.filter(x=>!isDemoCustomer(x))){
+      await cloudRpc("sync_customer",{p_business_id:cloud.businessId,p_branch_id:cloud.branchId,p_customer:{id:String(c.id),name:c.name,phone:c.phone||null,email:c.email||null,visits:Number(c.visits)||0,totalSpent:Number(c.totalSpent)||0}});
+    }
+    // 3. Replay unsynced purchases and sales in time order. First import uses current stock snapshots.
+    const work=[
+      ...purchases.filter(p=>p.status!=="synced").map(p=>({type:"purchase",record:p,when:p.createdAt||((p.date||"2000-01-01")+"T12:00:00")})),
+      ...sales.filter(s=>s.status!=="synced").map(s=>({type:"sale",record:s,when:s.createdAt||"2000-01-01T12:00:00"}))
+    ].sort((a,b)=>String(a.when).localeCompare(String(b.when)));
+    for(const item of work){
+      if(item.type==="purchase"){
+        await cloudRpc("sync_purchase",{p_business_id:cloud.businessId,p_branch_id:cloud.branchId,p_purchase:cloudPurchasePayload(item.record),p_adjust_stock:!firstImport});
+        item.record.status="synced";
+      }else{
+        await cloudRpc("sync_sale",{p_business_id:cloud.businessId,p_branch_id:cloud.branchId,p_sale:cloudSalePayload(item.record),p_adjust_stock:!firstImport});
+        item.record.status="synced";
+      }
+      saveAll();
+    }
+    // 4. Expenses do not affect stock.
+    for(const e of expenses.filter(x=>x.status!=="synced")){
+      await cloudRpc("sync_expense",{p_business_id:cloud.businessId,p_branch_id:cloud.branchId,p_expense:{id:String(e.id),date:e.date,category:e.category||"Other",description:e.description||null,reference:e.reference||null,amount:Number(e.amount)||0,created_at:e.createdAt||new Date((e.date||todayDateValue())+"T12:00:00").toISOString()}});
+      e.status="synced";saveAll();
+    }
+    // 5. Apply product price edits and explicit inventory adjustments after transaction replay.
+    if(!cashierMode())for(const p of products.filter(x=>!isDemoProduct(x))){
+      if(p.cloudPriceDirty){await cloudRpc("set_product_prices",{p_business_id:cloud.businessId,p_branch_id:cloud.branchId,p_product_id:String(p.id),p_cost:Number(p.cost)||0,p_price:Number(p.price)||0});delete p.cloudPriceDirty;}
+      if(p.cloudStockDirty){
+        await cloudRpc("set_product_stock",{p_business_id:cloud.businessId,p_branch_id:cloud.branchId,p_product_id:String(p.id),p_stock:Number(p.stock)||0});
+        delete p.cloudStockDirty;
+      }
+    }
+    cloud.initialImportDone=true;localStorage.setItem(KEY.cloud,JSON.stringify(cloud));
+    // 6. Pull the authoritative branch snapshot so other devices appear here.
+    const remote=await cloudRpc("get_dynamic_pos_data",{p_business_id:cloud.businessId,p_branch_id:cloud.branchId});
+    applyVehicleSnapshot(remote);
+    const remoteProducts=remote.products||[],remoteCustomers=remote.customers||[],remoteSales=remote.sales||[],remotePurchases=remote.purchases||[],remoteExpenses=remote.expenses||[];
+    products=mergeRemoteRows(products.map(p=>({...p})),remoteProducts,p=>p.status!=="synced"&&!isDemoProduct(p)).filter(p=>!isDemoProduct(p));
+    customers=mergeRemoteRows(customers,remoteCustomers,c=>c.status!=="synced"&&!isDemoCustomer(c)).filter(c=>!isDemoCustomer(c));
+    sales=mergeRemoteRows(sales,remoteSales,s=>s.status!=="synced");
+    purchases=mergeRemoteRows(purchases,remotePurchases,p=>p.status!=="synced");
+    expenses=mergeRemoteRows(expenses,remoteExpenses,e=>e.status!=="synced");
+    cloudConnected=true;lastCloudSyncAt=Date.now();saveAll();renderAll();
+    setCloudMessage("Connected to Supabase. Products, sales, purchases, expenses and customers are synchronised for "+settings.branch+".");
+    cloudConnected=true;
+    if(!quiet)toast("Cloud sync completed successfully.");
+    return true;
+  }catch(e){
+    cloudConnected=false;setCloudMessage(e.message);
+    if(!quiet)toast(canManage()?"Cloud sync failed: "+e.message:"Cloud sync failed. Please contact your administrator.");
+    return false;
+  }finally{
+    cloudSyncBusy=false;renderSettings();renderVehicles();
+  }
+}
+async function syncPendingSales(){return syncCloudData({quiet:false});}
+document.getElementById("syncBtn").onclick=()=>syncCloudData({quiet:false});
+document.getElementById("cloudSyncNow").onclick=()=>syncCloudData({quiet:false});
+function updateNetwork(){const pill=document.getElementById("networkPill");pill.className="pill "+(navigator.onLine?"online":"offline");const refreshNote=document.getElementById("autoRefreshNote");if(refreshNote)refreshNote.textContent=navigator.onLine?"Auto refresh · 10 sec":"Auto refresh paused offline";pill.innerHTML=(navigator.onLine?"●":"◌")+" <span>"+(navigator.onLine?"Online":"Offline mode")+"</span>";document.getElementById("deviceStatus").textContent=navigator.onLine?"Online":"Offline";if(!navigator.onLine)cloudConnected=false;renderVehicleControls();}
+window.addEventListener("online",()=>{updateNetwork();if(session){startCloudRefresh();syncCloudData({quiet:true})}});window.addEventListener("offline",()=>{updateNetwork();setCloudMessage("Internet disconnected. New transactions are queued on this device and will sync automatically after reconnection.");});
+function openModal(mid){document.getElementById(mid).classList.add("show")}function closeModal(mid){document.getElementById(mid).classList.remove("show")}
+function emptyTable(title,sub){return `<div class="empty-table"><b>${esc(title)}</b>${esc(sub)}</div>`}
+function showReceipt(s){const store=esc(settings.store),branch=esc(settings.branch);document.getElementById("receiptContent").innerHTML=`<div class="receipt-paper"><h2>${store}</h2><p>${branch}</p><p>SALES RECEIPT</p><hr><div class="receipt-line"><span>Receipt</span><span>${esc(s.receiptNo)}</span></div>${s.vehicleNumber?`<div class="receipt-line"><span>Vehicle</span><span>${esc(s.vehicleNumber)}</span></div>`:""}<div class="receipt-line"><span>Date</span><span>${new Date(s.createdAt).toLocaleString()}</span></div><div class="receipt-line"><span>Cashier</span><span>${esc(s.cashier)}</span></div><hr>${s.items.map(i=>`<div class="receipt-line"><span>${esc(i.productName)} × ${i.quantity}</span><span>${money(i.lineTotal)}</span></div>`).join("")}<hr><div class="receipt-line"><span>Subtotal</span><span>${money(s.subtotal)}</span></div><div class="receipt-line"><span>Discount</span><span>${money(s.discount)}</span></div><div class="receipt-line total"><span>TOTAL</span><span>${money(s.total)}</span></div><div class="receipt-line"><span>Payment</span><span>${esc(s.paymentMethod)}</span></div>${s.paymentMethod==="Cash"?`<div class="receipt-line"><span>Cash received</span><span>${money(s.cashReceived)}</span></div><div class="receipt-line"><span>Change</span><span>${money(s.changeDue)}</span></div>`:""}<hr><p>Thank you for shopping with us!</p></div>`;openModal("receiptModal")}
+function openSaleReceipt(sid){const s=sales.find(x=>x.id===sid);if(s)showReceipt(s)}
+function exportCSV(filename,rows){const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url)}
+function exportProducts(){exportCSV("dynamic-pos-products.csv",[["Name","SKU","Barcode","Category","Price","Cost","Stock","Unit"],...products.map(p=>[p.name,p.sku,p.barcode,p.category,p.price,p.cost,p.stock,p.unit])])}
+function exportSales(){exportCSV("dynamic-pos-sales.csv",[["Receipt","Date","Subtotal","Discount","Total","Payment","Status"],...sales.map(s=>[s.receiptNo,s.createdAt,s.subtotal,s.discount,s.total,s.paymentMethod,s.status])])}
+function exportPurchases(){exportCSV("dynamic-pos-purchases.csv",[["Date","Supplier","Invoice","Items","Total Quantity","Bill Amount","Notes"],...purchases.map(p=>{const items=getPurchaseItems(p);return[p.date,p.supplier,p.invoiceNo,items.map(i=>`${i.productName||i.description||"Item"} x ${i.quantity??"-"} @ buy ${i.unitCost??"-"} / sell ${i.sellingPrice??"-"}`).join(" | "),items.reduce((n,i)=>n+(Number(i.quantity)||0),0),p.amount,p.notes]})])}
+function exportExpenses(){exportCSV("dynamic-pos-expenses.csv",[["Date","Category","Description","Reference","Amount"],...expenses.map(e=>[e.date,e.category,e.description,e.reference,e.amount])])}
+function exportBackup(){const blob=new Blob([JSON.stringify({products,sales,customers,purchases,expenses,settings,vehicleVisits:vehicleState.visits,exportedAt:new Date().toISOString()},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="dynamic-pos-backup.json";a.click();URL.revokeObjectURL(url)}
+function startCloudRefresh(){if(cloudRefreshTimer)clearInterval(cloudRefreshTimer);cloudRefreshTimer=setInterval(()=>{if(session?.access_token&&navigator.onLine&&document.visibilityState==="visible")syncCloudData({quiet:true});},10000);}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&session?.access_token&&navigator.onLine)syncCloudData({quiet:true});});
+window.addEventListener("focus",()=>{if(session?.access_token&&navigator.onLine)syncCloudData({quiet:true});});
+function plateKey(value){return String(value||"").toUpperCase().replace(/[^A-Z0-9]/g,"")}
+function activeVehicles(){return vehicleState.visits.filter(v=>!v.billedAt).sort((a,b)=>new Date(a.registeredAt)-new Date(b.registeredAt))}
+function billedVehicles(){const q=plateKey(document.getElementById("vehicleHistorySearch").value),all=vehicleState.visits.filter(v=>v.billedAt&&v.saleId),exact=q&&all.some(v=>plateKey(v.plateKey||v.number)===q);return all.filter(v=>!q||(exact?plateKey(v.plateKey||v.number)===q:plateKey(v.plateKey||v.number).includes(q))).sort((a,b)=>new Date(b.billedAt)-new Date(a.billedAt))}
+function vehicleDate(value){return value?new Date(value).toLocaleString("en-LK"):"—"}
+function vehicleScope(){return [session?.user_id||"",cloud.businessId||"",cloud.branchId||""].join("|")}
+function vehicleReady(){return !!session?.access_token&&navigator.onLine&&cloudConnected&&vehicleState.supported&&vehicleState.enabled&&vehicleState.scope===vehicleScope()}
+function applyVehicleSnapshot(remote){
+  vehicleState={supported:typeof remote.vehicleMode==="boolean"&&Array.isArray(remote.vehicleVisits),enabled:remote.vehicleMode===true,visits:Array.isArray(remote.vehicleVisits)?remote.vehicleVisits:[],scope:vehicleScope()};
+}
+function renderVehicleControls(){
+  const online=!!session?.access_token&&navigator.onLine&&cloudConnected;
+  const ready=vehicleReady(),busy=vehicleActionBusy||cloudSyncBusy;
+  document.getElementById("registerVehicleBtn").disabled=!ready||busy;
+  document.getElementById("enableVehicleBilling").hidden=!vehicleState.supported||vehicleState.enabled||!canManage();
+  document.getElementById("enableVehicleBilling").disabled=!online||busy;
+  document.getElementById("vehicleSetupSQL").hidden=vehicleState.supported||!canManage();
+  document.getElementById("vehicleSetupTitle").textContent=vehicleState.supported?"Enable vehicle billing":"Vehicle database update required";
+  document.getElementById("vehicleSetupMessage").textContent=vehicleState.supported?"An administrator must enable vehicle billing after all devices sync existing pending sales.":"Copy the vehicle-only SQL below and run it once in Supabase, then sync. Contact your administrator if necessary.";
+  document.getElementById("vehicleNetworkHint").textContent=ready?"Arrival time is saved by the cloud database.":"Not connected. Registering and billing are disabled until the database is ready.";
+  document.getElementById("checkoutBtn").disabled=!cart.length||!ready||!activeVehicles().length||busy;
+  document.getElementById("confirmSale").disabled=!ready||busy;
+}
+function activeVehicleTable(rows,actions){
+  return rows.length?`<table><thead><tr><th>VEHICLE NUMBER</th><th>ARRIVAL TIME</th>${actions?"<th>STATUS</th>":""}</tr></thead><tbody>${rows.map(v=>`<tr><td><b>${esc(v.number)}</b></td><td>${esc(vehicleDate(v.registeredAt))}</td>${actions?'<td><span class="badge ok">Awaiting bill</span></td>':""}</tr>`).join("")}</tbody></table>`:emptyTable("No available vehicles","Newly registered vehicles will appear here.");
+}
+function renderVehicles(){
+  const active=activeVehicles(),history=billedVehicles(),today=vehicleState.visits.filter(v=>v.billedAt&&v.saleId&&localDateKey(v.billedAt)===todayDateValue());
+  document.getElementById("vehicleDashboard").hidden=!vehicleState.supported;
+  document.getElementById("vehicleActivePanel").hidden=!vehicleState.enabled;
+  document.getElementById("vehicleDisabled").hidden=vehicleState.enabled;
+  document.getElementById("dashboardVehicleCount").textContent=active.length;
+  document.getElementById("dashboardVehicleList").innerHTML=activeVehicleTable(active,false);
+  document.getElementById("availableVehicleCount").textContent=active.length;
+  document.getElementById("activeVehicleTable").innerHTML=activeVehicleTable(active,true);
+  document.getElementById("billedVehicleCount").textContent=today.length;
+  document.getElementById("vehicleDayRevenue").textContent=money(today.reduce((a,v)=>a+Number(v.amount||0),0));
+  document.getElementById("vehicleHistoryCount").textContent=history.length+" bill"+(history.length===1?"":"s");
+  document.getElementById("vehicleHistoryTotal").textContent=money(history.reduce((a,v)=>a+Number(v.amount||0),0))+" total";
+  const groups=new Map();
+  for(const v of history){const k=plateKey(v.plateKey||v.number),g=groups.get(k)||{number:v.number,bills:0,total:0};g.bills++;g.total+=Number(v.amount||0);groups.set(k,g)}
+  document.getElementById("vehicleHistorySummary").innerHTML=groups.size?`<table><thead><tr><th>VEHICLE SUMMARY</th><th>TOTAL BILLS</th><th>TOTAL PAID</th></tr></thead><tbody>${[...groups.values()].map(g=>`<tr><td><b>${esc(g.number)}</b></td><td>${g.bills}</td><td><b>${money(g.total)}</b></td></tr>`).join("")}</tbody></table>`:"";
+  document.getElementById("vehicleHistoryTable").innerHTML=history.length?`<table><thead><tr><th>VEHICLE</th><th>ARRIVED</th><th>BILLED</th><th>RECEIPT</th><th>PAYMENT</th><th>AMOUNT</th><th></th></tr></thead><tbody>${history.map(v=>`<tr><td><b>${esc(v.number)}</b></td><td>${esc(vehicleDate(v.registeredAt))}</td><td>${esc(vehicleDate(v.billedAt))}</td><td>${esc(v.receiptNo||"")}</td><td>${esc(v.paymentMethod||"")}</td><td><b>${money(v.amount)}</b></td><td><button class="btn ghost small" data-vehicle-receipt="${esc(v.saleId)}">Receipt</button></td></tr>`).join("")}</tbody></table>`:emptyTable("No matching vehicle bills","Completed bills will remain here, including repeat visits.");
+  document.querySelectorAll("[data-vehicle-receipt]").forEach(b=>b.onclick=()=>openSaleReceipt(b.dataset.vehicleReceipt));
+  renderVehicleControls();
+}
+function populateSaleParty(){
+  const select=document.getElementById("saleCustomer");
+  select.innerHTML='<option value="">Select a registered vehicle</option>'+activeVehicles().map(v=>`<option value="${esc(v.id)}">${esc(v.number)}</option>`).join("");
+}
+async function vehicleMutation(work){
+  if(vehicleActionBusy||cloudSyncBusy){toast("Cloud sync is running. Please try again in a moment.");return false}
+  if(!navigator.onLine||!session?.access_token||!cloudConnected||vehicleState.scope!==vehicleScope()){toast("Connect to the internet and sign in first.");return false}
+  vehicleActionBusy=true;renderVehicleControls();
+  try{await ensureCloudStore();if(vehicleState.scope!==vehicleScope())throw new Error("Account or branch changed. Sync again.");await work();return true}
+  catch(error){toast(error.message||"Cloud operation failed.");return false}
+  finally{vehicleActionBusy=false;renderVehicleControls();}
+}
+document.getElementById("vehicleRegisterForm").onsubmit=async e=>{
+  e.preventDefault();const input=document.getElementById("vehicleNumberInput"),number=input.value.trim().toUpperCase();
+  if(!/^[A-Z0-9 -]+$/.test(number)||!plateKey(number)||plateKey(number).length>30)return toast("Enter a valid vehicle number.");
+  if(!vehicleReady())return toast("Enable and sync vehicle billing first.");
+  if(activeVehicles().some(v=>plateKey(v.number)===plateKey(number)))return toast("This vehicle is already awaiting billing.");
+  const registered=await vehicleMutation(async()=>{
+    const visit=await cloudRpc("register_vehicle",{p_business_id:cloud.businessId,p_branch_id:cloud.branchId,p_number:number});
+    vehicleState.visits.push(visit);saveAll();input.value="";renderVehicles();toast("Vehicle registered: "+visit.number);
+  });
+  if(registered)input.focus();await syncCloudData({quiet:true});
+};
+document.getElementById("enableVehicleBilling").onclick=async()=>{
+  if(!canManage()||!vehicleState.supported||vehicleState.enabled)return;
+  if(sales.some(s=>s.status!=="synced")||cart.length)return toast("Sync pending sales and clear the cart first.");
+  if(!confirm("Enable registered-vehicle billing for this branch? Confirm every other device has synchronized old pending sales."))return;
+  await vehicleMutation(async()=>{const result=await cloudRpc("set_vehicle_mode",{p_business_id:cloud.businessId,p_branch_id:cloud.branchId,p_enabled:true});vehicleState.enabled=result.vehicleMode===true;renderAll();toast("Vehicle billing enabled.");});
+  await syncCloudData({quiet:true});
+};
+document.getElementById("vehicleHistorySearch").addEventListener("input",renderVehicles);
+document.getElementById("exportVehicleHistory").onclick=()=>exportCSV("dynamic-pos-vehicle-history.csv",[["Vehicle number","Arrival time","Billing time","Receipt","Payment method","Amount"],...billedVehicles().map(v=>[v.number,v.registeredAt,v.billedAt,v.receiptNo,v.paymentMethod,v.amount])]);
+async function completeVehicleSale(sale){
+  const button=document.getElementById("confirmSale");
+  // Keep the same identifier when retrying exactly the same payment.
+  const signature=JSON.stringify([sale.vehicleVisitId,sale.items,sale.total,sale.discount,sale.paymentMethod,sale.cashReceived]);
+  if(vehicleAttempt?.signature===signature)sale={...sale,id:vehicleAttempt.sale.id,receiptNo:vehicleAttempt.sale.receiptNo,createdAt:vehicleAttempt.sale.createdAt};
+  else vehicleAttempt={signature,sale};
+  button.disabled=true;
+  try{
+    const confirmed=await vehicleMutation(async()=>{
+      await cloudRpc("sync_sale",{p_business_id:cloud.businessId,p_branch_id:cloud.branchId,p_sale:cloudSalePayload(sale),p_adjust_stock:true});
+      // Only a committed server response completes the locally displayed transaction.
+      sale.status="synced";
+      const visit=vehicleState.visits.find(v=>v.id===sale.vehicleVisitId);
+      if(visit){Object.assign(visit,{billedAt:new Date().toISOString(),saleId:sale.id,receiptNo:sale.receiptNo,amount:sale.total,paymentMethod:sale.paymentMethod});}
+      if(!sales.some(s=>s.id===sale.id)){
+        sales.push(sale);
+        for(const line of sale.items){const product=products.find(p=>p.id===line.productId);if(product)product.stock=Math.max(0,product.stock-line.quantity);}
+      }
+      saveAll();cart=[];vehicleAttempt=null;closeModal("checkoutModal");lastReceipt=sale;showReceipt(sale);renderAll();toast("Vehicle bill completed.");
+    });
+    await syncCloudData({quiet:true});
+    if(!confirmed&&vehicleAttempt){
+      const saved=sales.find(s=>s.id===sale.id&&s.status==="synced");
+      if(saved){vehicleAttempt=null;cart=[];closeModal("checkoutModal");lastReceipt=saved;showReceipt(saved);renderAll();toast("Previously submitted vehicle bill confirmed.");}
+      else if(!activeVehicles().some(v=>v.id===sale.vehicleVisitId)){closeModal("checkoutModal");toast("Vehicle is no longer available. Check Vehicle History.");}
+    }
+  }finally{renderVehicleControls();}
+}
+
+const VEHICLE_SQL="-- Dynamic POS: vehicle billing update only.\n-- Run once on the existing Dynamic POS Supabase database.\n-- First sync all pending sales on every existing device. No accounts or old records are deleted.\nbegin;\nalter table public.branches add column if not exists vehicle_mode boolean not null default false;\ncreate table if not exists public.vehicle_visits (\n  id uuid primary key default gen_random_uuid(),\n  business_id uuid not null references public.businesses(id) on delete cascade,\n  branch_id uuid not null references public.branches(id) on delete cascade,\n  vehicle_number text not null,\n  plate_key text not null check (length(plate_key) between 1 and 30),\n  registered_at timestamptz not null default now(),\n  registered_by uuid references auth.users(id),\n  billed_at timestamptz\n);\ncreate unique index if not exists vehicle_one_active_visit\n  on public.vehicle_visits(business_id,branch_id,plate_key) where billed_at is null;\ncreate index if not exists vehicle_history_idx\n  on public.vehicle_visits(business_id,branch_id,plate_key,registered_at desc);\nalter table public.sales add column if not exists vehicle_visit_id uuid references public.vehicle_visits(id);\ncreate unique index if not exists vehicle_one_sale_per_visit\n  on public.sales(vehicle_visit_id) where vehicle_visit_id is not null;\nalter table public.vehicle_visits enable row level security;\ndrop policy if exists vehicle_visits_read on public.vehicle_visits;\ncreate policy vehicle_visits_read on public.vehicle_visits for select to authenticated using (public.has_branch_access(business_id,branch_id));\nrevoke all on public.vehicle_visits from anon, authenticated;\ngrant select on public.vehicle_visits to authenticated;\ncreate or replace function public.register_vehicle(p_business_id uuid,p_branch_id uuid,p_number text)\nreturns jsonb\nlanguage plpgsql security definer\nset search_path = public, auth, pg_temp\nas $$\ndeclare\n  v_mode boolean;\n  v_number text := upper(trim(coalesce(p_number,'')));\n  v_key text := regexp_replace(upper(trim(coalesce(p_number,''))),'[^A-Z0-9]','','g');\n  v_visit public.vehicle_visits;\nbegin\n  if not public.has_branch_access(p_business_id,p_branch_id) then raise exception 'Access denied.'; end if;\n  select b.vehicle_mode into v_mode from public.branches b where b.id=p_branch_id and b.business_id=p_business_id for share;\n  if not found or not v_mode then raise exception 'Vehicle Mode is not enabled.'; end if;\n  if length(v_number)>40 or v_number !~ '^[A-Z0-9 -]+$' or length(v_key) not between 1 and 30 then\n    raise exception 'Enter a valid vehicle number (letters, numbers, spaces or hyphens).';\n  end if;\n  insert into public.vehicle_visits(business_id,branch_id,vehicle_number,plate_key,registered_by)\n  values(p_business_id,p_branch_id,v_number,v_key,auth.uid())\n  on conflict (business_id,branch_id,plate_key) where billed_at is null do nothing\n  returning * into v_visit;\n  if not found then raise exception 'This vehicle is already registered and awaiting billing.'; end if;\n  return jsonb_build_object('id',v_visit.id,'number',v_visit.vehicle_number,'plateKey',v_visit.plate_key,\n    'registeredAt',v_visit.registered_at,'billedAt',null);\nend;\n$$;\ncreate or replace function public.set_vehicle_mode(p_business_id uuid,p_branch_id uuid,p_enabled boolean)\nreturns jsonb\nlanguage plpgsql security definer\nset search_path = public, auth, pg_temp\nas $$\nbegin\n  if p_enabled is null then raise exception 'Vehicle mode is required.'; end if;\n  if not exists(select 1 from public.memberships m where m.business_id=p_business_id\n    and m.branch_id=p_branch_id and m.user_id=auth.uid() and m.role in ('owner','admin')) then\n    raise exception 'Only an owner or admin may change Vehicle Mode.';\n  end if;\n  perform 1 from public.branches b where b.id=p_branch_id and b.business_id=p_business_id for update;\n  if not found then raise exception 'Branch not found.'; end if;\n  if not p_enabled and exists (select 1 from public.vehicle_visits v where v.business_id=p_business_id\n    and v.branch_id=p_branch_id and v.billed_at is null) then\n    raise exception 'Bill all active vehicles before disabling Vehicle Mode.';\n  end if;\n  update public.branches set vehicle_mode=p_enabled where id=p_branch_id and business_id=p_business_id;\n  return jsonb_build_object('ok',true,'vehicleMode',p_enabled);\nend;\n$$;\ncreate or replace function public.sync_sale(\n  p_business_id uuid, p_branch_id uuid, p_sale jsonb, p_adjust_stock boolean default true\n)\nreturns jsonb\nlanguage plpgsql security definer\nset search_path = public, auth, pg_temp\nas $$\ndeclare\n  v_id text := p_sale->>'id';\n  v_item jsonb;\n  v_product_id text;\n  v_qty numeric;\n  v_stock numeric;\n  v_rows integer;\n  v_cashier boolean := exists(select 1 from public.memberships m where m.business_id=p_business_id and m.branch_id=p_branch_id and m.user_id=auth.uid() and m.role='cashier');\n  v_mode boolean;\n  v_visit_id uuid := nullif(p_sale->>'vehicle_visit_id','')::uuid;\n  v_visit public.vehicle_visits;\n  v_existing public.sales;\nbegin\n  if not public.has_branch_access(p_business_id,p_branch_id) then raise exception 'Access denied.'; end if;\n  if v_cashier then\n    p_adjust_stock := true;\n    if jsonb_typeof(p_sale->'items') is distinct from 'array' then raise exception 'Sale items required.'; end if;\n    if jsonb_array_length(p_sale->'items')=0 then raise exception 'Sale items required.'; end if;\n  end if;\n  if v_id is null or trim(v_id)='' then raise exception 'Sale ID is required.'; end if;\n  perform pg_advisory_xact_lock(hashtextextended(v_id,0));\n  select * into v_existing from public.sales where id=v_id;\n  if found then\n    if v_existing.business_id<>p_business_id or v_existing.branch_id<>p_branch_id\n      or v_existing.vehicle_visit_id is distinct from v_visit_id then raise exception 'Sale ID conflict.'; end if;\n    return jsonb_build_object('ok',true,'already_saved',true);\n  end if;\n  select b.vehicle_mode into v_mode from public.branches b where b.id=p_branch_id and b.business_id=p_business_id for share;\n  if not found then raise exception 'Branch not found.'; end if;\n  if v_mode then\n    if v_visit_id is null then raise exception 'Select a registered vehicle before billing.'; end if;\n    select * into v_visit from public.vehicle_visits vv where vv.id=v_visit_id and vv.business_id=p_business_id and vv.branch_id=p_branch_id for update;\n    if not found or v_visit.billed_at is not null then raise exception 'Vehicle is not available for billing.'; end if;\n    if jsonb_typeof(p_sale->'items') is distinct from 'array' then raise exception 'Sale items required.'; end if;\n    if jsonb_array_length(p_sale->'items')=0 then raise exception 'Sale items required.'; end if;\n    if coalesce((p_sale->>'total')::numeric,-1)<0 then raise exception 'Invalid bill amount.'; end if;\n    p_adjust_stock := true;\n  elsif v_visit_id is not null then\n    raise exception 'Vehicle billing is not enabled.';\n  end if;\n\n\n  if exists(select 1 from public.sales s where s.id=v_id and (s.business_id<>p_business_id or s.branch_id<>p_branch_id)) then\n    raise exception 'Sale ID belongs to another store.';\n  end if;\n\n  insert into public.sales(id,business_id,branch_id,receipt_no,created_at,subtotal,discount,tax,total,payment_method,cashier_name,customer_id,created_by,vehicle_visit_id)\n  values(v_id,p_business_id,p_branch_id,coalesce(p_sale->>'receipt_no',v_id),\n    case when v_visit_id is not null then now() else coalesce((p_sale->>'created_at')::timestamptz,now()) end,\n    coalesce((p_sale->>'subtotal')::numeric,0),coalesce((p_sale->>'discount')::numeric,0),\n    coalesce((p_sale->>'tax')::numeric,0),coalesce((p_sale->>'total')::numeric,0),\n    coalesce(p_sale->>'payment_method','Cash'),case when v_cashier then coalesce((select email from auth.users where id=auth.uid()),'Cashier') else p_sale->>'cashier_name' end,\n    case when v_visit_id is null then nullif(p_sale->>'customer_id','') else null end,auth.uid(),v_visit_id)\n  on conflict(id) do nothing;\n  get diagnostics v_rows = row_count;\n  if v_rows=0 then return jsonb_build_object('ok',true,'already_saved',true); end if;\n\n  for v_item in select value from jsonb_array_elements(coalesce(p_sale->'items','[]'::jsonb))\n  loop\n    v_product_id := nullif(v_item->>'product_id','');\n    v_qty := greatest(coalesce((v_item->>'quantity')::numeric,0),0);\n    if v_qty<=0 then raise exception 'Sale item quantity must be greater than zero.'; end if;\n\n    insert into public.sale_items(sale_id,product_id,product_name,sku,quantity,unit_price,cost_price,line_total)\n    values(v_id,v_product_id,coalesce(v_item->>'product_name','Item'),v_item->>'sku',v_qty,\n      coalesce((v_item->>'unit_price')::numeric,0),coalesce((v_item->>'cost_price')::numeric,0),\n      coalesce((v_item->>'line_total')::numeric,0));\n\n    if (v_cashier or v_visit_id is not null) and v_product_id is null then raise exception 'Select an existing product.'; end if;\n    if p_adjust_stock and v_product_id is not null then\n      select p.stock into v_stock from public.products p\n      where p.id=v_product_id and p.business_id=p_business_id and p.branch_id=p_branch_id\n      for update;\n      if not found and (v_cashier or v_visit_id is not null) then raise exception 'Product not found in this branch.'; end if;\n      if found then\n        if v_stock < v_qty then raise exception 'Not enough cloud stock for %.', coalesce(v_item->>'product_name','item'); end if;\n        update public.products set stock=stock-v_qty,updated_at=now()\n        where id=v_product_id and business_id=p_business_id and branch_id=p_branch_id;\n      end if;\n    end if;\n  end loop;\n  if v_visit_id is not null then\n    update public.vehicle_visits set billed_at=now() where id=v_visit_id;\n  end if;\n  if v_cashier and v_visit_id is null then\n    update public.customers set visits=visits+1,total_spent=total_spent+coalesce((p_sale->>'total')::numeric,0),updated_at=now()\n    where id=nullif(p_sale->>'customer_id','') and business_id=p_business_id and branch_id=p_branch_id;\n  end if;\n  return jsonb_build_object('ok',true,'already_saved',false);\nend;\n$$;\ncreate or replace function public.get_dynamic_pos_data(p_business_id uuid,p_branch_id uuid)\nreturns jsonb\nlanguage plpgsql stable security definer\nset search_path = public, auth, pg_temp\nas $$\ndeclare v_result jsonb;\nbegin\n  if not public.has_branch_access(p_business_id,p_branch_id) then raise exception 'Access denied.'; end if;\n  select jsonb_build_object(\n    'vehicleMode',coalesce((select b.vehicle_mode from public.branches b where b.id=p_branch_id and b.business_id=p_business_id),false),\n    'canManageVehicleMode',exists(select 1 from public.memberships m where m.business_id=p_business_id and m.branch_id=p_branch_id and m.user_id=auth.uid() and m.role in ('owner','admin')),\n    'vehicleVisits',coalesce((select jsonb_agg(jsonb_build_object(\n      'id',v.id,'number',v.vehicle_number,'plateKey',v.plate_key,'registeredAt',v.registered_at,\n      'billedAt',v.billed_at,'saleId',s.id,'receiptNo',s.receipt_no,'amount',s.total,'paymentMethod',s.payment_method\n    ) order by v.registered_at desc) from public.vehicle_visits v left join public.sales s on s.vehicle_visit_id=v.id\n    where v.business_id=p_business_id and v.branch_id=p_branch_id),'[]'::jsonb),\n    'products',coalesce((select jsonb_agg(jsonb_build_object(\n      'id',p.id,'name',p.name,'sku',p.sku,'barcode',p.barcode,'category',p.category,'unit',p.unit,\n      'price',p.selling_price,'cost',p.cost_price,'stock',p.stock,'active',p.active\n    ) order by p.name) from public.products p where p.business_id=p_business_id and p.branch_id=p_branch_id),'[]'::jsonb),\n    'customers',coalesce((select jsonb_agg(jsonb_build_object(\n      'id',c.id,'name',c.name,'phone',c.phone,'email',c.email,'visits',c.visits,'totalSpent',c.total_spent\n    ) order by c.name) from public.customers c where c.business_id=p_business_id and c.branch_id=p_branch_id),'[]'::jsonb),\n    'sales',coalesce((select jsonb_agg(jsonb_build_object(\n      'id',s.id,'receiptNo',s.receipt_no,'createdAt',s.created_at,'subtotal',s.subtotal,'discount',s.discount,\n      'tax',s.tax,'total',s.total,'paymentMethod',s.payment_method,'cashier',s.cashier_name,\n      'customerId',s.customer_id,'vehicleVisitId',s.vehicle_visit_id,'vehicleNumber',(select v.vehicle_number from public.vehicle_visits v where v.id=s.vehicle_visit_id),'status','synced',\n      'items',coalesce((select jsonb_agg(jsonb_build_object(\n        'productId',si.product_id,'productName',si.product_name,'sku',si.sku,'quantity',si.quantity,\n        'unitPrice',si.unit_price,'costPrice',si.cost_price,'lineTotal',si.line_total\n      ) order by si.id) from public.sale_items si where si.sale_id=s.id),'[]'::jsonb)\n    ) order by s.created_at) from public.sales s where s.business_id=p_business_id and s.branch_id=p_branch_id),'[]'::jsonb),\n    'purchases',coalesce((select jsonb_agg(jsonb_build_object(\n      'id',p.id,'date',p.purchase_date,'supplier',p.supplier,'invoiceNo',p.invoice_no,'amount',p.amount,\n      'notes',p.notes,'createdAt',p.created_at,'status','synced',\n      'items',coalesce((select jsonb_agg(jsonb_build_object(\n        'productId',pi.product_id,'productName',pi.product_name,'sku',pi.sku,'barcode',pi.barcode,\n        'quantity',pi.quantity,'unitCost',pi.unit_cost,'sellingPrice',pi.selling_price,'lineTotal',pi.line_total\n      ) order by pi.id) from public.purchase_items pi where pi.purchase_id=p.id),'[]'::jsonb)\n    ) order by p.purchase_date) from public.purchases p where p.business_id=p_business_id and p.branch_id=p_branch_id),'[]'::jsonb),\n    'expenses',coalesce((select jsonb_agg(jsonb_build_object(\n      'id',e.id,'date',e.expense_date,'category',e.category,'description',e.description,\n      'reference',e.reference,'amount',e.amount,'createdAt',e.created_at,'status','synced'\n    ) order by e.expense_date) from public.expenses e where e.business_id=p_business_id and e.branch_id=p_branch_id),'[]'::jsonb)\n  ) into v_result;\n  return v_result;\nend;\n$$;\nrevoke all on function public.register_vehicle(uuid,uuid,text) from public, anon;\nrevoke all on function public.set_vehicle_mode(uuid,uuid,boolean) from public, anon;\nrevoke all on function public.sync_sale(uuid,uuid,jsonb,boolean) from public, anon;\nrevoke all on function public.get_dynamic_pos_data(uuid,uuid) from public, anon;\ngrant execute on function public.register_vehicle(uuid,uuid,text) to authenticated;\ngrant execute on function public.set_vehicle_mode(uuid,uuid,boolean) to authenticated;\ngrant execute on function public.sync_sale(uuid,uuid,jsonb,boolean) to authenticated;\ngrant execute on function public.get_dynamic_pos_data(uuid,uuid) to authenticated;\ncommit;\nnotify pgrst, 'reload schema';\n";
+document.getElementById("vehicleSQL").value=VEHICLE_SQL;
+document.getElementById("copyVehicleSQL").onclick=async()=>{const el=document.getElementById("vehicleSQL");try{await navigator.clipboard.writeText(el.value);toast("Vehicle SQL copied.");}catch(_){el.focus();el.select();try{if(document.execCommand("copy"))toast("Vehicle SQL copied.");else toast("Select and copy the SQL manually.");}catch(e){toast("Select and copy the SQL manually.");}}};
+
+async function bootDynamicPOS(){
+  renderAll();
+  if(!session?.access_token||!session?.user_id){showAuthGate("Sign in to load your products, purchases, sales and reports from the cloud database.");return;}
+  if(!navigator.onLine){if(!cloud.role||cloud.userId!==session.user_id){showAuthGate("Connect to verify your role.");return;}hideAuthGate();setCloudMessage("Offline mode: showing this account's saved cache. Changes will sync automatically when internet returns.");return;}
+  try{
+    if(session.expires_at<Date.now()+60000&&!await refreshCloudSession())throw new Error("Your login session expired. Please sign in again.");
+    await ensureCloudStore();
+    const ok=await syncCloudData({quiet:true});
+    if(!ok)throw new Error("Could not load cloud data. Check your SQL setup and internet connection.");
+    hideAuthGate();startCloudRefresh();renderAll();
+  }catch(error){showAuthGate(canManage()?error.message+" If this is the first setup, run the database setup in the administrator settings.":"Unable to connect to the store. Please contact your administrator.");}
+}
+
+bootDynamicPOS();
+</script>
+</body>
+</html>
